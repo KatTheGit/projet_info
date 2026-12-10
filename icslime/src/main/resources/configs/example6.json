@@ -1,0 +1,136 @@
+{
+  "terrain_spawn": {
+    "x": 2,
+    "y": 7
+  },
+  "player_spawn": {
+    "x": 13,
+    "y": 1
+  },
+  "legend": {
+    "r": "rock_42",
+    ".": "floor",
+    "s": "stone",
+    "b": "block",
+    "B": "blue",
+    "G": "green",
+    "R": "red",
+    "c": "coin"
+  },
+  "terrain": [
+    "rrrrrrrrrrrrrrrrrrrrrrrrrrr",
+    "rrrrrrrrrrr......rrrrrrrrrr",
+    "rrrrrrrrr...........rrrrrrr",
+    "rrrrrrrr..............rrrrr",
+    "rrrrrrrr...R...R......rrrrr",
+    "rrrrrrrrrr.......r.....rrrr",
+    "rrrrrrrrrrrrrrrrrr.cc..rrrr",
+    "rrrrrrrrrrrrrrrrrr......rrr",
+    "rr.....rrrrrrRrrrrr.....rrr",
+    "rr..B....rrrrRrrrr......rrr",
+    "r.......rrrrrRrrr......R.rr",
+    "r.......rrrrrRrrr......G.rr",
+    "r......ss.......bbb....B.rr",
+    "r..B...bb.....GG..srr....rr",
+    "r.......rrrr...rrrrrrrrrrrr",
+    "r.......rrrrcccrrrrrrrrrrrr",
+    "rrrrrrrrrrrrrrrrrrrrrrrrrrr"
+  ],
+  "logic": [
+    "plate_1",
+    "signal_1",
+    "wave_1",
+    "cleared_1",
+    "plate_2_locked",
+    "signal_2",
+    "wave_2",
+    "cleared_2",
+    "plate_3",
+    "plate_3_locked",
+    "signal_3",
+    "wave_3",
+    "cleared_3",
+    "and_1_2",
+    "signal_all",
+    "portal"
+  ],
+  "logics": {
+    "plate_1": {
+      "type": "plate",
+      "x": 3,
+      "y": 2,
+      "width": 1,
+      "length": 1,
+      "slime_only": true
+    },
+    "signal_1": {
+      "type": "persistent",
+      "input": "plate_1"
+    },
+    "wave_1": {
+      "type": "monster_wave",
+      "x": 3,
+      "y": 4,
+      "signal": "signal_1",
+      "difficulty": "EASY",
+      "range": 2
+    },
+    "cleared_1": {
+      "type": "wave_cleared",
+      "signal": "signal_1",
+      "wave": "wave_1"
+    },
+    "plate_2": {
+      "type": "plate",
+      "x": 13,
+      "y": 13,
+      "width": 2,
+      "length": 2,
+      "slime_only": true,
+      "signal" : "cleared_2"
+    },
+    "plate_2_locked": {
+      "type": "and",
+      "input1": "plate_2",
+      "input2": "cleared_1"
+    },
+    "signal_2": {
+      "type": "persistent",
+      "input": "plate_2_locked"
+    },
+    "wave_2": {
+      "type": "monster_wave",
+      "x": 13,
+      "y": 14,
+      "signal": "signal_2",
+      "difficulty": "HARD",
+      "range": 2
+    },
+    "cleared_2": {
+      "type": "wave_cleared",
+      "signal": "signal_2",
+      "wave": "wave_2"
+    },
+    "signal_all": {
+      "type": "and",
+      "input1": "cleared_1",
+      "input2": "cleared_2"
+    },
+    "portal": {
+      "type": "portal",
+      "x": 9,
+      "y": 12,
+      "target": "target",
+      "signal": "signal_all",
+      "width": 2,
+      "length": 2
+    }
+  },
+  "targets": {
+    "target": {
+      "destination": "PunkHazard",
+      "x": 15,
+      "y": 15
+    }
+  }
+}

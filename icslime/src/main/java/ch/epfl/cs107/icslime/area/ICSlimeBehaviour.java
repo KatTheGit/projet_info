@@ -1,0 +1,92 @@
+package ch.epfl.cs107.icslime.area;
+
+import ch.epfl.cs107.play.areagame.actor.Interactable;
+import ch.epfl.cs107.play.areagame.area.AreaBehavior;
+import ch.epfl.cs107.play.areagame.area.AreaBehavior.Cell;
+import ch.epfl.cs107.play.areagame.handler.AreaInteractionVisitor;
+import ch.epfl.cs107.play.window.Window;
+
+
+public class ICSlimeBehaviour extends AreaBehavior {
+
+    // CLASS CONSTRUCTOR for areabehaviour
+    public ICSlimeBehaviour(Window window, String name) {
+        super(window, name);
+        int height = getHeight();
+        int width = getWidth();
+        for (int y = 0; y < height; y++) {
+            for (int x = 0; x < width; x++) {
+                ICSlimeCellType color = ICSlimeCellType.toType(getRGB(height - 1 - y, x));
+                setCell(x, y, new ICSlimeCell(x, y, color));
+            }
+        }
+    }
+
+    // individual cells i think???
+    public class ICSlimeCell extends Cell {
+        private final ICSlimeCellType type;
+
+
+        // constructor of a cell
+        public ICSlimeCell(int x, int y, ICSlimeCellType type) {
+            super(x, y); //accesses superclass ("Cell", I think)
+            this.type = type;
+        }
+
+        // method definitions necessary (i hate java)
+        @Override
+        protected boolean canLeave(Interactable entity) {
+            return true;
+        }
+
+        @Override
+        protected boolean canEnter(Interactable entity) {
+            return type.isWalkable;
+        }
+
+        @Override
+        public boolean isCellInteractable() {
+            return true;
+        }
+
+        @Override
+        public boolean isViewInteractable() {
+            return false;
+        }
+
+        @Override
+        public void acceptInteraction(AreaInteractionVisitor v, boolean isCellInteraction) {
+        }
+    }
+
+    // enumerates all the cell types
+    public enum ICSlimeCellType {
+        //https://stackoverflow.com/questions/25761438/understanding-bufferedimage-getrgb-output-values
+        NULL(0, false),
+        WALL(-16777216, false),
+        IMPASSABLE(-8750470, false),
+        INTERACT(-256, true),
+        DOOR(-195580, true),
+        WALKABLE(-1, true),
+        ;
+
+        final int type;
+        final boolean isWalkable;
+
+        // this is a constructor
+        ICSlimeCellType(int type, boolean isWalkable) {
+            this.type = type;
+            this.isWalkable = isWalkable;
+        }
+
+        public static ICSlimeCellType toType(int type) {
+            for (ICSlimeCellType ict : ICSlimeCellType.values()) {
+                if (ict.type == type)
+                    return ict;
+            }
+            // When you add a new color, you can print the int value here before assign it to a type
+            System.out.println(type);
+            return NULL;
+        }
+    }
+}

@@ -1,0 +1,48 @@
+{
+  "terrain_spawn": {
+    "x": 7,
+    "y": 8
+  },
+
+  "player_spawn": {
+    "x": 7,
+    "y": 4
+  },
+
+  "legend": {
+    "r": "rock_42",
+    ".": "floor",
+    "s": "stone",
+    "b": "block",
+    "B": "blue",
+    "G": "green"
+  },
+
+  "terrain": [
+    "rrrrrrrrrrrrrrrrr",
+    "rrrrrrrrrrrrrrrrr",
+    "rrrrrrG..rr....rr",
+    "rrrrrr...bb....rr",
+    "rrrrrr...bb....rr",
+    "rrrrrr...rr...Brr",
+    "rrrrrrrbr..rbbrrr",
+    "rrrrrrrbr..rbbrrr",
+    "r...rr.....rbbrrr",
+    "rB...b.....r..rrr",
+    "r...rr...rrr..rrr",
+    "rrrrrrrrrrrr..rrr",
+    "rrrrrrrrrrrr..rrr",
+    "rrrrrrrrrrrrrrrrr"
+  ],
+
+  "logics": {
+    "plate": {"type": "plate", "x": 9, "y": 4, "width": 2, "length": 3, "slime_only": true},
+    "signal": {"type": "persistent", "input": "plate"},
+    "portal": {"type": "portal", "x": 12, "y": 8, "target": "target", "signal": "signal", "width": 2, "length": 3}
+  },
+
+  "targets": {
+    "target": {"destination": "PunkHazard", "x": 17, "y": 10}
+  }
+
+}

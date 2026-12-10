@@ -1,0 +1,57 @@
+{
+  "terrain_spawn": {
+    "x": 8,
+    "y": 7
+  },
+
+  "player_spawn": {
+    "x": 7,
+    "y": 8
+  },
+
+  "legend": {
+    "r": "rock_41",
+    ".": "floor",
+    "s": "stone",
+    "b": "block",
+    "B": "blue",
+    "G": "green"
+  },
+
+  "terrain": [
+    "rrrrrrrrrrrrrrrr",
+    "rrrrrr..rrrrrrrr",
+    "rrrrrr..rrrrrrrr",
+    "rrrrrrbbrrrrrrrr",
+    "rrrrrrbbrrrrrrrr",
+    "rrrrrr..rrrrrrrr",
+    "rrrrrrG.rrrrrrrr",
+    "rrrrrr..rrrrrrrr",
+    "rrrrr..........r",
+    "r..b......B....r",
+    "rB.b...........r",
+    "rrrrr....rrrrrrr",
+    "rrrrrr..rrrrrrrr",
+    "rrrrrr..rrrrrrrr",
+    "rrrrrr..rrrrrrrr",
+    "rrrrrr.rrrrrrrrr",
+    "rrrrrrrrrrrrrrrr",
+    "rrrrrrrrrrrrrrrr"
+  ],
+
+  "logics": {
+    "plate1": {"type": "plate", "x": 6, "y": 2, "width": 1, "length": 1, "slime_only": true},
+    "plate2": {"type": "plate", "x": 6, "y": 15, "width": 2, "length": 2, "slime_only": false},
+    "plate3": {"type": "plate", "x": 13, "y": 7, "width": 2, "length": 3, "slime_only": true},
+    "signal1": {"type": "persistent", "input": "plate1"},
+    "signal2": {"type": "and", "input1": "plate2", "input2": "plate3"},
+    "signal3": {"type": "and", "input1": "signal1", "input2": "signal2"},
+    "signal4": {"type": "persistent", "input": "signal3"},
+    "portal": {"type": "portal", "x": 6, "y": 7, "target": "target", "signal": "signal4", "width": 2, "length": 3}
+  },
+
+  "targets": {
+    "target": {"destination": "PunkHazard", "x": 21, "y": 14}
+  }
+
+}

@@ -1,0 +1,39 @@
+{
+  "terrain_spawn": {
+    "x": 2,
+    "y": 7
+  },
+  "player_spawn": {
+    "x": 13,
+    "y": 1
+  },
+  "legend": {
+    "r": "rock_42",
+    ".": "floor",
+    "s": "stone",
+    "b": "block",
+    "B": "blue",
+    "G": "green",
+    "R": "red",
+    "c": "coin"
+  },
+  "terrain": [
+    "rrrrrrrrrrrrrrrrrrrrrrrrrrr",
+    "rrrrrrrrrrr......rrrrrrrrrr",
+    "rrrrrrrrr...........rrrrrrr",
+    "rrrrrrrr..............rrrrr",
+    "rrrrrrrr...R...R......rrrrr",
+    "rrrrrrrrrr.......r.....rrrr",
+    "rrrrrrrrrrrrrrrrrr.cc..rrrr",
+    "rrrrrrrrrrrrrrrrrr......rrr",
+    "rr.....rrrrrrRrrrrr.....rrr",
+    "rr..B....rrrrRrrrr......rrr",
+    "r.......rrrrrRrrr......R.rr",
+    "r.......rrrrrRrrr......G.rr",
+    "r......ss.......bbb....B.rr",
+    "r..B...bb.....GG..srr....rr",
+    "r.......rrrr...rrrrrrrrrrrr",
+    "r.......rrrrcccrrrrrrrrrrrr",
+    "rrrrrrrrrrrrrrrrrrrrrrrrrrr"
+  ]
+}
