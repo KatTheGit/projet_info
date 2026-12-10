@@ -1,5 +1,7 @@
 package ch.epfl.cs107.icslime.area;
 
+import ch.epfl.cs107.play.io.FileSystem;
+
 import ch.epfl.cs107.play.areagame.area.Area;
 import ch.epfl.cs107.play.math.DiscreteCoordinates;
 import ch.epfl.cs107.play.window.Window;
@@ -26,7 +28,7 @@ public abstract class ICSlimeArea extends Area {
     @Override
     public boolean begin(Window window, FileSystem fileSystem) {
         if (super.begin(window, fileSystem)) {
-            setBehavior(new Tuto2Behavior(window, getTitle()));
+            setBehavior(new ICSlimeBehaviour(window, getTitle()));
             createArea();
             return true;
         }
@@ -39,7 +41,12 @@ public abstract class ICSlimeArea extends Area {
 	 */
     @Override
     public final float getCameraScaleFactor() {
-        return cameraScaleFactor;
+        return 26f;
     }
 
+    // centers view
+    @Override
+    public boolean isViewCentered() {
+        return true;
+    }
 }

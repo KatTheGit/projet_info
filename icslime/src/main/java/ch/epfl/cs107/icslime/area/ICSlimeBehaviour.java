@@ -1,5 +1,7 @@
 package ch.epfl.cs107.icslime.area;
 
+import java.util.Set;
+
 import ch.epfl.cs107.play.areagame.actor.Interactable;
 import ch.epfl.cs107.play.areagame.area.AreaBehavior;
 import ch.epfl.cs107.play.areagame.area.AreaBehavior.Cell;
@@ -41,7 +43,21 @@ public class ICSlimeBehaviour extends AreaBehavior {
 
         @Override
         protected boolean canEnter(Interactable entity) {
-            return type.isWalkable;
+            // default walkability check
+            boolean isWalkable = type.isWalkable;
+
+
+            // another check to see if anyone is in the cell
+            Set<Interactable> entities = super.entities;
+            // iterate through entities
+            for (Interactable entity_in_cell : entities) {
+                // of both take cell space
+                if (entity_in_cell.takeCellSpace() && entity.takeCellSpace()) {
+                    // override is walkable to false
+                    isWalkable = false;
+                }
+            }
+            return isWalkable;
         }
 
         @Override
@@ -62,12 +78,11 @@ public class ICSlimeBehaviour extends AreaBehavior {
     // enumerates all the cell types
     public enum ICSlimeCellType {
         //https://stackoverflow.com/questions/25761438/understanding-bufferedimage-getrgb-output-values
+        NONE (0, false),
+        GROUND (0xFF000000 , true),
+        WALL(-14112955, false),
+        HOLE (0xFFFF0000 , true),
         NULL(0, false),
-        WALL(-16777216, false),
-        IMPASSABLE(-8750470, false),
-        INTERACT(-256, true),
-        DOOR(-195580, true),
-        WALKABLE(-1, true),
         ;
 
         final int type;
