@@ -14,13 +14,13 @@ import ch.epfl.cs107.play.window.swing.SwingWindow;
  */
 public class Play {
 
-    public static final int WINDOW_HEIGHT = 600;
-    public static final int WINDOW_WIDTH = 600;
     /**
      * One second in nano second
      */
     private static final float ONE_SEC = 1E9f;
-
+    public static final int WINDOW_HEIGHT = 600;
+    public static final int WINDOW_WIDTH = 600;
+    
     /**
      * Main entry point.
      *

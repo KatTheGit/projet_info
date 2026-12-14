@@ -47,9 +47,13 @@ public final class ICSlime extends AreaGame {
 
     @Override
     public void update(float deltaTime) {
+        // run the normal function from AreaGame to update the game
+        super.update(deltaTime);
+
+        // our own things to put in update
         Keyboard keyboard = getWindow().getKeyboard();
 
-        // TODO: complete
+        
     }
 
 }
