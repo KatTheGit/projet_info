@@ -1,5 +1,13 @@
 package ch.epfl.cs107.icslime.actor.obstacles;
 
+import java.util.ArrayList;
+import java.util.List;
+
+import ch.epfl.cs107.play.areagame.area.Area;
+import ch.epfl.cs107.play.areagame.handler.AreaInteractionVisitor;
+import ch.epfl.cs107.play.math.DiscreteCoordinates;
+import ch.epfl.cs107.play.math.Orientation;
+
 /**
  * A static, decorative obstacle (tree, rock, cactus, igloo, ...) placed on the area grid.
  * <p>
@@ -23,11 +31,34 @@ package ch.epfl.cs107.icslime.actor.obstacles;
  * premier plan, afin de recouvrir visuellement les acteurs qui passent derrière eux.
  */
 public final class StructuralObstacle extends Obstacle {
+
     private final static int SPRITE_INDEX_OFFSET = 1;
     private final static float FOREGROUND_DEPTH = 1000f;
 
-    // TODO: constructeur à implémenter
+    private final Type obstacleType;
 
+    StructuralObstacle(Area area, DiscreteCoordinates position, StructuralObstacle.Type obstacleType) {
+        super(area, position, obstacleType.width, obstacleType.length);
+        this.obstacleType = obstacleType;
+    }
+
+
+    @Override
+    public boolean takeCellSpace() {
+        return true;
+    }
+    @Override
+    public boolean isCellInteractable() {
+        return true;
+    }
+    @Override
+    public boolean isViewInteractable() {
+        return true;
+    }
+    @Override
+    public void acceptInteraction(AreaInteractionVisitor v, boolean isCellInteraction) {
+        // TODO Auto-generated method stub
+    }
 
 
     /**

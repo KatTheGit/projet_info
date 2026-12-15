@@ -1,14 +1,19 @@
 package ch.epfl.cs107.icslime.actor;
 
 import static ch.epfl.cs107.icslime.KeyBindings.PLAYER_QWERT;
+import static java.lang.Math.random;
 
 import java.util.Collections;
 import java.util.List;
+import java.util.ArrayList;
 
 import ch.epfl.cs107.icslime.KeyBindings.PlayerKeyBindings;
 import ch.epfl.cs107.icslime.actor.util.RandomGenerator;
-
+import ch.epfl.cs107.icslime.handler.ICSlimeInteractionHandler;
+import ch.epfl.cs107.play.areagame.actor.Interactable;
+import ch.epfl.cs107.play.areagame.actor.Interactor;
 import ch.epfl.cs107.play.areagame.area.Area;
+import ch.epfl.cs107.play.areagame.area.AreaBehavior.Cell;
 import ch.epfl.cs107.play.areagame.handler.AreaInteractionVisitor;
 import ch.epfl.cs107.play.engine.actor.OrientedAnimation;
 import ch.epfl.cs107.play.math.DiscreteCoordinates;
@@ -20,7 +25,7 @@ import ch.epfl.cs107.play.window.Keyboard;
 
 // player. many properties are defined by overriding abstract functions
 // of its superclasses and interface(s). Inherits from our actor we defined.
-public class ICSlimePlayer extends ICSlimeActor {
+public class ICSlimePlayer extends ICSlimeActor implements Interactor, ICSlimeInteractionHandler {
 
     private final static int MOVE_DURATION = 6;
     private static PlayerKeyBindings PLAYER_KEYBINDS = PLAYER_QWERT; // set a default
@@ -34,19 +39,26 @@ public class ICSlimePlayer extends ICSlimeActor {
     private SlimeType slimeType;
     private SlimeState slimeState;
 
+    private int wealth = 0;
+
     private OrientedAnimation animation;
 
+    // whether any movement keys are held down.
+    private boolean tryingToMove = false;
+    
     // our constructors, one of which includes slimeType
-    public ICSlimePlayer(Area area, Orientation orientation, DiscreteCoordinates coordinates) {
-        super(area, orientation, coordinates);
-        // since slimeType isn't provided, we use a random slime type.
-        this.slimeType = RandomGenerator.randomEnumValue(SlimeType.class);
-    }
+
+    // default, verbose constructors
     public ICSlimePlayer(Area area, Orientation orientation, DiscreteCoordinates coordinates, SlimeType slimeType) {
         // call the previous constructor (I think?)
-        this(area, orientation, coordinates);
+        super(area, orientation, coordinates);
         // overridden with desired slime type value.
         this.slimeType = slimeType;
+    }
+    // simple constructor
+    public ICSlimePlayer(Area area, Orientation orientation, DiscreteCoordinates coordinates) {
+        // Slime type not provided, use random value
+        this(area, orientation, coordinates, RandomGenerator.randomEnumValue(SlimeType.class));
     }
 
     @Override
@@ -55,28 +67,25 @@ public class ICSlimePlayer extends ICSlimeActor {
         // movement
         Keyboard keyboard = getOwnerArea().getKeyboard();
         // moveIfPressed updates state.
+        tryingToMove = false;
         moveIfPressed(Orientation.LEFT, keyboard.get(PLAYER_KEYBINDS.moveKey(Orientation.LEFT)));
         moveIfPressed(Orientation.UP, keyboard.get(PLAYER_KEYBINDS.moveKey(Orientation.UP)));
         moveIfPressed(Orientation.RIGHT, keyboard.get(PLAYER_KEYBINDS.moveKey(Orientation.RIGHT)));
         moveIfPressed(Orientation.DOWN, keyboard.get(PLAYER_KEYBINDS.moveKey(Orientation.DOWN)));
         // update state if no movement
         if (!isDisplacementOccurs()) {
-            this.slimeState = SlimeState.IDLE;
+            if (slimeState != SlimeState.IDLE) {
+                this.slimeState = SlimeState.IDLE;
+                setAnimation();
+            }
         }
 
-        // Animations
-        // Select current desired animation.
-        String path = "icslime/slime/" + slimeType.folderName;
-        Vector anchor = new Vector(-1.5f, -1.5f);
-        String animation_path;
-        int frame_count;
-        if(slimeState == SlimeState.IDLE) {animation_path = path + "Idle";} else {animation_path = path + "Walk";};
-        if(slimeState == SlimeState.IDLE) {frame_count = IDLE_FRAMES;} else {frame_count = WALK_FRAMES;};
-        this.animation = new OrientedAnimation(animation_path, ANIMATION_DURATION , this , anchor ,
-        slimeType.order(slimeState == SlimeState.IDLE), frame_count , SIZE , SIZE ,
-        slimeType.regionSize , slimeType.regionSize , true);
+        // apply interactions
+        
+
 
         super.update(deltaTime);
+        this.animation.update(deltaTime);
     }
     /**
      * Orientate and Move this player in the given orientation if the given button is down
@@ -86,11 +95,15 @@ public class ICSlimePlayer extends ICSlimeActor {
      */
     private void moveIfPressed(Orientation orientation, Button b) {
         if (b.isDown()) {
+            tryingToMove = true;
             if (!isDisplacementOccurs()) {
-                // we are moving, so set walking animation
-                this.slimeState = SlimeState.WALK;
                 orientate(orientation);
-                move(MOVE_DURATION);
+                boolean canMove = move(MOVE_DURATION);
+                // we are moving, so set walking animation
+                if (this.slimeState != SlimeState.WALK && canMove) {
+                    this.slimeState = SlimeState.WALK;
+                    setAnimation();
+                }
             }
         }
     }
@@ -122,13 +135,80 @@ public class ICSlimePlayer extends ICSlimeActor {
     }
     @Override
     public void acceptInteraction(AreaInteractionVisitor v, boolean isCellInteraction) {
-        // TODO Auto-generated method stub
-        
+        System.out.println("Player accepted interaction");
+    }
+
+    @Override
+    public void interactWith(Interactable other, boolean isCellInteraction) {
+        other.acceptInteraction(this, isCellInteraction);
     }
 
     enum SlimeState {
         WALK,
         IDLE;
+    }
+
+    // starts the adequate current animation
+    private void setAnimation() {
+        // Animations
+        // Select current desired animation.
+        String path = "icslime/slime/" + slimeType.folderName;
+        Vector anchor = new Vector(-1.5f, -1.5f);
+        String animation_path;
+        int frame_count;
+        if(slimeState == SlimeState.IDLE) {animation_path = path + "Idle";} else {animation_path = path + "Walk";};
+        if(slimeState == SlimeState.IDLE) {frame_count = IDLE_FRAMES;} else {frame_count = WALK_FRAMES;};
+        this.animation = new OrientedAnimation(animation_path, ANIMATION_DURATION , this , anchor ,
+            slimeType.order(slimeState == SlimeState.IDLE), frame_count , SIZE , SIZE ,
+            slimeType.regionSize , slimeType.regionSize , true);
+    }
+    
+
+    // I assume this only returns the cells in front of us.
+    @Override
+    public List<DiscreteCoordinates> getFieldOfViewCells() {
+        List<DiscreteCoordinates> cellsInFOV = new ArrayList<DiscreteCoordinates>();
+        for (DiscreteCoordinates cellPosition : this.getCurrentCells()) {
+            // avoid placing duplicates. I don't know how this could happen, but the
+            // tutorial requests it.
+            if (!cellsInFOV.contains(cellPosition.jump(getOrientation().toVector()))) {
+                // I assume this is the cell in front
+                cellsInFOV.add(cellPosition.jump(getOrientation().toVector()));
+            }
+        }
+        return cellsInFOV;
+    }
+
+    @Override
+    public boolean wantsCellInteraction() {
+        return true;
+    }
+    @Override
+    public boolean wantsViewInteraction() {
+        return true;
+    }
+
+    // I don't see the advantage of an "interactionhandler", so I won't use it.
+
+    //class ICSlimePlayerInteractor implements ICSlimeInteractionHandler {
+    //    @Override
+    //    public void interactWith(Interactable other, boolean isCellInteraction) {
+    //        other.acceptInteraction(this, isCellInteraction);
+    //    }
+    //}
+
+    // wealth getters and setters
+    public void setWealth(int value) {
+        this.wealth = value;
+    }
+    public int getWealth() {
+        return this.wealth;
+    }
+    public void addWealth(int value) {
+        setWealth(getWealth() + value);
+    }
+    public boolean tryingToMove() {
+        return this.tryingToMove;
     }
     
 }

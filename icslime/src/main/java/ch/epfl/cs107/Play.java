@@ -21,12 +21,15 @@ public class Play {
     public static final int WINDOW_HEIGHT = 600;
     public static final int WINDOW_WIDTH = 600;
     
+    
     /**
      * Main entry point.
      *
      * @param args (Array of String): ignored
      */
     public static void main(String[] args) {
+
+
         // Define cascading file system
         final FileSystem fileSystem = new ResourceFileSystem(DefaultFileSystem.INSTANCE);
 

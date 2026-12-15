@@ -1,9 +1,11 @@
 package ch.epfl.cs107.icslime.area.maps;
 
+import ch.epfl.cs107.icslime.actor.collectable.Coin;
 import ch.epfl.cs107.icslime.area.ICSlimeArea;
 import ch.epfl.cs107.play.engine.actor.Background;
 import ch.epfl.cs107.play.engine.actor.Foreground;
 import ch.epfl.cs107.play.math.DiscreteCoordinates;
+import ch.epfl.cs107.icslime.actor.obstacles.Stone;
 
 // this room extends the room "blueprint" and we override its functions
 // to the values we want.
@@ -20,6 +22,15 @@ public final class DarkAnteroom extends ICSlimeArea {
     protected void createArea() {
         registerActor(new Background(this));
         registerActor(new Foreground(this));
+
+        registerActor(new Coin(this, new DiscreteCoordinates(5, 5)));
+        registerActor(new Coin(this, new DiscreteCoordinates(6, 5)));
+        registerActor(new Coin(this, new DiscreteCoordinates(5, 6)));
+        registerActor(new Coin(this, new DiscreteCoordinates(6, 6)));
+        registerActor(new Stone(this, new DiscreteCoordinates(8, 5)));
+        registerActor(new Stone(this, new DiscreteCoordinates(8, 6)));
+        registerActor(new Stone(this, new DiscreteCoordinates(9, 5)));
+        registerActor(new Stone(this, new DiscreteCoordinates(9, 6)));
     }
 
     @Override

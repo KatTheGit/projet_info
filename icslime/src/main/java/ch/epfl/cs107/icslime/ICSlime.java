@@ -15,10 +15,9 @@ import ch.epfl.cs107.icslime.area.ICSlimeArea;
 import ch.epfl.cs107.icslime.area.maps.DarkAnteroom;
 
 public final class ICSlime extends AreaGame {
-    //private final String[] areas = {"DarkAnteRoom"};
     private ICSlimePlayer player;
 
-
+    private int RESET_GAME = KeyBindings.RESET_GAME;
 
     @Override
     public String getTitle() {
@@ -32,9 +31,7 @@ public final class ICSlime extends AreaGame {
         ICSlimeArea area = (ICSlimeArea) setCurrentArea(areaKey, true);
         DiscreteCoordinates coords = area.getPlayerSpawnPosition();
         player = new ICSlimePlayer(area, Orientation.DOWN, coords);
-        //player = new GhostPlayer(area, Orientation.DOWN, coords, "ghost.1");
-        //player.enterArea(area, coords);
-        //player.centerCamera();
+        area.registerActor(player);
     }
 
     @Override
@@ -51,12 +48,13 @@ public final class ICSlime extends AreaGame {
     public void update(float deltaTime) {
         // run the normal function from AreaGame to update the game
         super.update(deltaTime);
-        player.update(deltaTime);
-        player.draw(getWindow());
 
         // our own things to put in update
         Keyboard keyboard = getWindow().getKeyboard();
-
+        if (keyboard.get(RESET_GAME).isPressed()) {
+            System.out.println("GAME RESET");
+            this.begin(getWindow(), getFileSystem());
+        }
         
     }
 

@@ -84,5 +84,4 @@ public interface Interactable {
          */
         void enter(Interactable entity, List<DiscreteCoordinates> coordinates);
     }
-
 }

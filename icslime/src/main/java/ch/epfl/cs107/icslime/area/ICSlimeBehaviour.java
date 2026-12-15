@@ -73,6 +73,7 @@ public class ICSlimeBehaviour extends AreaBehavior {
         @Override
         public void acceptInteraction(AreaInteractionVisitor v, boolean isCellInteraction) {
         }
+        
     }
 
     // enumerates all the cell types
