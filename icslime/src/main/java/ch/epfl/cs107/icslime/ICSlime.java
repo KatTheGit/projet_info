@@ -10,12 +10,13 @@ import ch.epfl.cs107.play.window.Window;
 import static ch.epfl.cs107.icslime.KeyBindings.*;
 import static ch.epfl.cs107.play.math.Orientation.DOWN;
 
+import ch.epfl.cs107.icslime.actor.ICSlimePlayer;
 import ch.epfl.cs107.icslime.area.ICSlimeArea;
 import ch.epfl.cs107.icslime.area.maps.DarkAnteroom;
 
 public final class ICSlime extends AreaGame {
     //private final String[] areas = {"DarkAnteRoom"};
-    //private  player;
+    private ICSlimePlayer player;
 
 
 
@@ -30,6 +31,7 @@ public final class ICSlime extends AreaGame {
     private void initArea(String areaKey) {
         ICSlimeArea area = (ICSlimeArea) setCurrentArea(areaKey, true);
         DiscreteCoordinates coords = area.getPlayerSpawnPosition();
+        player = new ICSlimePlayer(area, Orientation.DOWN, coords);
         //player = new GhostPlayer(area, Orientation.DOWN, coords, "ghost.1");
         //player.enterArea(area, coords);
         //player.centerCamera();
@@ -49,6 +51,8 @@ public final class ICSlime extends AreaGame {
     public void update(float deltaTime) {
         // run the normal function from AreaGame to update the game
         super.update(deltaTime);
+        player.update(deltaTime);
+        player.draw(getWindow());
 
         // our own things to put in update
         Keyboard keyboard = getWindow().getKeyboard();
