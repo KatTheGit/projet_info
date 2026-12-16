@@ -58,33 +58,17 @@ public class Coin extends ICSlimeCollectableAreaEntity {
     }
 
     @Override
-    public boolean takeCellSpace() {
-        return false;
-    }
-    @Override
-    public boolean isViewInteractable() {
-        return false;
-    }
-    @Override
     public void acceptInteraction(AreaInteractionVisitor v, boolean isCellInteraction) {
-        if (!isCellInteraction) {
-            // I'm not sure this code ever runs...
-            return;
-        }
         System.out.println("coin interaction!");
         // if it's a player...
         if (v.getClass() == ICSlimePlayer.class) {
+            // let them collect the coin.
             this.collect();
             ICSlimePlayer player = (ICSlimePlayer) v;
             player.addWealth(this.coinType.getValue());
         }
     }
-    
 
-    @Override
-    public List<DiscreteCoordinates> getCurrentCells() {
-        return Collections.singletonList(getCurrentMainCellCoordinates());
-    }
     @Override
     public void update(float deltaTime) {
         // decrement despawn delay

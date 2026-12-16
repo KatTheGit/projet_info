@@ -1,0 +1,48 @@
+package ch.epfl.cs107.icslime.actor.collectable;
+
+import java.util.Vector;
+
+import ch.epfl.cs107.icslime.actor.FragmentType;
+import ch.epfl.cs107.icslime.actor.util.RandomGenerator;
+import ch.epfl.cs107.play.areagame.area.Area;
+import ch.epfl.cs107.play.areagame.handler.AreaInteractionVisitor;
+import ch.epfl.cs107.play.engine.actor.Animation;
+import ch.epfl.cs107.play.math.DiscreteCoordinates;
+import ch.epfl.cs107.play.window.Canvas;
+
+public class Fragment extends ICSlimeCollectableAreaEntity {
+
+    private FragmentType fragmentType;
+    private Animation animation;
+
+    // Constructors
+    public Fragment(Area area, DiscreteCoordinates position, FragmentType fragmentType) {
+        super(area, position);
+        this.fragmentType = fragmentType;
+        String spriteName = "icslime/fragment/";
+        switch (fragmentType) {
+            case GREEN -> spriteName += "green";
+            case RED -> spriteName += "red";
+            case BLUE -> spriteName += "blue";
+        }
+        new Animation(spriteName , 13, 1.6f, 1.6f, this , 128, 128, new ch.epfl.cs107.play.math.Vector(-0.3f, 0.15f), 3, true);
+    }
+    public Fragment(Area area, DiscreteCoordinates position) {
+        this(area, position, RandomGenerator.randomEnumValue(FragmentType.class));
+    }
+
+    @Override
+    public void acceptInteraction(AreaInteractionVisitor v, boolean isCellInteraction) {
+        // TODO Auto-generated method stub
+        
+    }
+    @Override
+    public void draw(Canvas canvas) {
+        animation.draw(canvas);
+    }
+    @Override
+    public void update(float deltaTime) {
+        super.update(deltaTime);
+        animation.update(deltaTime);
+    }
+}

@@ -13,9 +13,6 @@ import ch.epfl.cs107.play.window.Canvas;
 public abstract class ICSlimeCollectableAreaEntity extends CollectableAreaEntity {
 
     // Many constructors
-    public ICSlimeCollectableAreaEntity(Area area) {
-        this(area, Orientation.DOWN, DiscreteCoordinates.ORIGIN, false);
-    }
     public ICSlimeCollectableAreaEntity(Area area, DiscreteCoordinates position) {
         this(area, Orientation.DOWN, position, false);
     }
@@ -27,6 +24,11 @@ public abstract class ICSlimeCollectableAreaEntity extends CollectableAreaEntity
     }
 
     @Override
+    public List<DiscreteCoordinates> getCurrentCells() {
+        return Collections.singletonList(getCurrentMainCellCoordinates());
+    }
+
+    @Override
     public void update(float deltaTime) {
         super.update(deltaTime);
     }
@@ -34,6 +36,10 @@ public abstract class ICSlimeCollectableAreaEntity extends CollectableAreaEntity
     @Override
     public boolean isCellInteractable() {
         return true;
+    }
+    @Override
+    public boolean isViewInteractable() {
+        return false;
     }
 
     // removes self
@@ -45,6 +51,10 @@ public abstract class ICSlimeCollectableAreaEntity extends CollectableAreaEntity
     public void collect() {
         super.collect();
         this.remove();
+    }
+    @Override
+    public boolean takeCellSpace() {
+        return false;
     }
 
 }
