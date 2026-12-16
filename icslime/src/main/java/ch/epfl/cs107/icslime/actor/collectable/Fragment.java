@@ -3,6 +3,8 @@ package ch.epfl.cs107.icslime.actor.collectable;
 import java.util.Vector;
 
 import ch.epfl.cs107.icslime.actor.FragmentType;
+import ch.epfl.cs107.icslime.actor.FragmentedActor;
+import ch.epfl.cs107.icslime.actor.ICSlimePlayer;
 import ch.epfl.cs107.icslime.actor.util.RandomGenerator;
 import ch.epfl.cs107.play.areagame.area.Area;
 import ch.epfl.cs107.play.areagame.handler.AreaInteractionVisitor;
@@ -19,22 +21,22 @@ public class Fragment extends ICSlimeCollectableAreaEntity {
     public Fragment(Area area, DiscreteCoordinates position, FragmentType fragmentType) {
         super(area, position);
         this.fragmentType = fragmentType;
-        String spriteName = "icslime/fragment/";
-        switch (fragmentType) {
-            case GREEN -> spriteName += "green";
-            case RED -> spriteName += "red";
-            case BLUE -> spriteName += "blue";
-        }
-        new Animation(spriteName , 13, 1.6f, 1.6f, this , 128, 128, new ch.epfl.cs107.play.math.Vector(-0.3f, 0.15f), 3, true);
+        String spriteName = FragmentType.PATH + fragmentType.spriteName;
+        this.animation = new Animation(spriteName , 13, 1.6f, 1.6f, this , 128, 128, new ch.epfl.cs107.play.math.Vector(-0.3f, 0.15f), 3, true);
     }
+    // Constructor with random value
     public Fragment(Area area, DiscreteCoordinates position) {
         this(area, position, RandomGenerator.randomEnumValue(FragmentType.class));
     }
 
     @Override
     public void acceptInteraction(AreaInteractionVisitor v, boolean isCellInteraction) {
-        // TODO Auto-generated method stub
-        
+        // if player
+        if (v instanceof FragmentedActor) {
+            this.collect();   
+            ICSlimePlayer player = (ICSlimePlayer) v;
+            player.addFragments(fragmentType, 1);
+        }
     }
     @Override
     public void draw(Canvas canvas) {

@@ -20,4 +20,14 @@ Les fragments ont tous le même comportement et la même structure, à part pour
 
 # Question 3
 
+`SoftBody` représente un objet dont le comportement nécessite une exception dans `ICSlimeAreaBehaviour::canEnter`. D'où, il faut:
+- Que cette propriété puisse facilement être attribuée à n'importe quelle classe
+- Que `canEnter` vérifie facilement si un objet a cette propriété
+
+D'où l'avantage d'exprimer `SoftBody` en tant que interface, car il peut être donné à n'importe quelle classe et la seule vérification nécessaire est `x instanceof SoftBody`
+
+Vérifier individuellement si une classe se comporte selon cette propriété nécessite une vérification explicite pour chaque classe, ce qui:
+- est moins lisible
+- nécessite une mise à jour de `canEnter` à chaque fois qu'on ajout une nouvelle classe avec le comportement.
+
 # Question 4

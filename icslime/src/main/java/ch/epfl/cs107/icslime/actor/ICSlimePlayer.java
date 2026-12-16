@@ -1,7 +1,6 @@
 package ch.epfl.cs107.icslime.actor;
 
 import static ch.epfl.cs107.icslime.KeyBindings.PLAYER_QWERT;
-import static java.lang.Math.random;
 
 import java.util.Collections;
 import java.util.List;
@@ -10,10 +9,10 @@ import java.util.ArrayList;
 import ch.epfl.cs107.icslime.KeyBindings.PlayerKeyBindings;
 import ch.epfl.cs107.icslime.actor.util.RandomGenerator;
 import ch.epfl.cs107.icslime.handler.ICSlimeInteractionHandler;
+import ch.epfl.cs107.icslime.handler.ICSlimePlayerHUD;
 import ch.epfl.cs107.play.areagame.actor.Interactable;
 import ch.epfl.cs107.play.areagame.actor.Interactor;
 import ch.epfl.cs107.play.areagame.area.Area;
-import ch.epfl.cs107.play.areagame.area.AreaBehavior.Cell;
 import ch.epfl.cs107.play.areagame.handler.AreaInteractionVisitor;
 import ch.epfl.cs107.play.engine.actor.OrientedAnimation;
 import ch.epfl.cs107.play.math.DiscreteCoordinates;
@@ -25,7 +24,7 @@ import ch.epfl.cs107.play.window.Keyboard;
 
 // player. many properties are defined by overriding abstract functions
 // of its superclasses and interface(s). Inherits from our actor we defined.
-public class ICSlimePlayer extends ICSlimeActor implements Interactor, ICSlimeInteractionHandler {
+public class ICSlimePlayer extends FragmentedActor implements Interactor, ICSlimeInteractionHandler {
 
     private final static int MOVE_DURATION = 6;
     private static PlayerKeyBindings PLAYER_KEYBINDS = PLAYER_QWERT; // set a default
@@ -33,18 +32,22 @@ public class ICSlimePlayer extends ICSlimeActor implements Interactor, ICSlimeIn
     private static int ANIMATION_DURATION = 4;
     private static int IDLE_FRAMES = 6;
     private static int WALK_FRAMES = 8;
-    private static int RUN_FRAMES = 8;
-    private static float SIZE = 4f;
+    //private static int RUN_FRAMES = 8;
+    private static float DEFAULT_SIZE = 4f;
 
     private SlimeType slimeType;
-    private SlimeState slimeState;
+    private SlimeState slimeState = SlimeState.IDLE;
 
+    public static int MAX_WEALTH = 100;
     private int wealth = 0;
 
     private OrientedAnimation animation;
 
     // whether any movement keys are held down.
     private boolean tryingToMove = false;
+
+
+    private ICSlimePlayerHUD hud;
     
     // our constructors, one of which includes slimeType
 
@@ -54,6 +57,8 @@ public class ICSlimePlayer extends ICSlimeActor implements Interactor, ICSlimeIn
         super(area, orientation, coordinates);
         // overridden with desired slime type value.
         this.slimeType = slimeType;
+        this.hud = new ICSlimePlayerHUD(this);
+        this.setAnimation();
     }
     // simple constructor
     public ICSlimePlayer(Area area, Orientation orientation, DiscreteCoordinates coordinates) {
@@ -80,9 +85,13 @@ public class ICSlimePlayer extends ICSlimeActor implements Interactor, ICSlimeIn
             }
         }
 
-        // apply interactions
-        
-
+        // Shoot fragments
+        for (FragmentType fragmentType : FragmentType.values()) {
+            if (keyboard.get(PLAYER_QWERT.throwKey(fragmentType)).isPressed()) {
+                this.throwFragment(fragmentType);
+                break;
+            }
+        }
 
         super.update(deltaTime);
         this.animation.update(deltaTime);
@@ -112,6 +121,7 @@ public class ICSlimePlayer extends ICSlimeActor implements Interactor, ICSlimeIn
     @Override
     public void draw(Canvas canvas) {
         this.animation.draw(canvas);
+        this.hud.draw(canvas);
     }
 
     // nontraversible
@@ -126,12 +136,6 @@ public class ICSlimePlayer extends ICSlimeActor implements Interactor, ICSlimeIn
     @Override
     public boolean isViewInteractable() {
         return false;
-    }
-    // As defined in GhostPlayer.java of tutorial 2.
-    @Override
-    public List<DiscreteCoordinates> getCurrentCells() {
-        // Returns its single current inhibiting cell, I assume
-        return Collections.singletonList(getCurrentMainCellCoordinates());
     }
     @Override
     public void acceptInteraction(AreaInteractionVisitor v, boolean isCellInteraction) {
@@ -153,30 +157,14 @@ public class ICSlimePlayer extends ICSlimeActor implements Interactor, ICSlimeIn
         // Animations
         // Select current desired animation.
         String path = "icslime/slime/" + slimeType.folderName;
-        Vector anchor = new Vector(-1.5f, -1.5f);
+        Vector anchor = new Vector(-1.5f, -1.5f).mul(getCurrentWidth(), getCurrentHeight());
         String animation_path;
         int frame_count;
         if(slimeState == SlimeState.IDLE) {animation_path = path + "Idle";} else {animation_path = path + "Walk";};
         if(slimeState == SlimeState.IDLE) {frame_count = IDLE_FRAMES;} else {frame_count = WALK_FRAMES;};
         this.animation = new OrientedAnimation(animation_path, ANIMATION_DURATION , this , anchor ,
-            slimeType.order(slimeState == SlimeState.IDLE), frame_count , SIZE , SIZE ,
+            slimeType.order(slimeState == SlimeState.IDLE), frame_count , DEFAULT_SIZE * this.getCurrentWidth() , DEFAULT_SIZE * this.getCurrentHeight() ,
             slimeType.regionSize , slimeType.regionSize , true);
-    }
-    
-
-    // I assume this only returns the cells in front of us.
-    @Override
-    public List<DiscreteCoordinates> getFieldOfViewCells() {
-        List<DiscreteCoordinates> cellsInFOV = new ArrayList<DiscreteCoordinates>();
-        for (DiscreteCoordinates cellPosition : this.getCurrentCells()) {
-            // avoid placing duplicates. I don't know how this could happen, but the
-            // tutorial requests it.
-            if (!cellsInFOV.contains(cellPosition.jump(getOrientation().toVector()))) {
-                // I assume this is the cell in front
-                cellsInFOV.add(cellPosition.jump(getOrientation().toVector()));
-            }
-        }
-        return cellsInFOV;
     }
 
     @Override
@@ -205,10 +193,18 @@ public class ICSlimePlayer extends ICSlimeActor implements Interactor, ICSlimeIn
         return this.wealth;
     }
     public void addWealth(int value) {
-        setWealth(getWealth() + value);
+        this.setWealth(this.getWealth() + value);
+        if (this.getWealth() > MAX_WEALTH) {
+            this.setWealth(MAX_WEALTH);
+        }
     }
     public boolean tryingToMove() {
         return this.tryingToMove;
+    }
+
+    @Override
+    protected void successfulGrowthAftermath() {
+        setAnimation();
     }
     
 }

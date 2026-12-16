@@ -61,7 +61,7 @@ public class Coin extends ICSlimeCollectableAreaEntity {
     public void acceptInteraction(AreaInteractionVisitor v, boolean isCellInteraction) {
         System.out.println("coin interaction!");
         // if it's a player...
-        if (v.getClass() == ICSlimePlayer.class) {
+        if (v instanceof ICSlimePlayer) {
             // let them collect the coin.
             this.collect();
             ICSlimePlayer player = (ICSlimePlayer) v;

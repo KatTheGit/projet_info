@@ -1,6 +1,8 @@
 package ch.epfl.cs107.icslime.area.maps;
 
+import ch.epfl.cs107.icslime.actor.FragmentType;
 import ch.epfl.cs107.icslime.actor.collectable.Coin;
+import ch.epfl.cs107.icslime.actor.collectable.Fragment;
 import ch.epfl.cs107.icslime.area.ICSlimeArea;
 import ch.epfl.cs107.play.engine.actor.Background;
 import ch.epfl.cs107.play.engine.actor.Foreground;
@@ -31,6 +33,9 @@ public final class DarkAnteroom extends ICSlimeArea {
         registerActor(new Stone(this, new DiscreteCoordinates(8, 6)));
         registerActor(new Stone(this, new DiscreteCoordinates(9, 5)));
         registerActor(new Stone(this, new DiscreteCoordinates(9, 6)));
+        registerActor(new Fragment(this, new DiscreteCoordinates(6, 15), FragmentType.GREEN));
+        registerActor(new Fragment(this, new DiscreteCoordinates(14, 4), FragmentType.BLUE));
+        registerActor(new Fragment(this, new DiscreteCoordinates(12, 2), FragmentType.BLUE));
     }
 
     @Override

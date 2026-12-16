@@ -2,6 +2,8 @@ package ch.epfl.cs107.icslime.area;
 
 import java.util.Set;
 
+import ch.epfl.cs107.icslime.actor.FragmentedActor;
+import ch.epfl.cs107.icslime.actor.SoftBody;
 import ch.epfl.cs107.play.areagame.actor.Interactable;
 import ch.epfl.cs107.play.areagame.area.AreaBehavior;
 import ch.epfl.cs107.play.areagame.area.AreaBehavior.Cell;
@@ -55,6 +57,14 @@ public class ICSlimeBehaviour extends AreaBehavior {
                 if (entity_in_cell.takeCellSpace() && entity.takeCellSpace()) {
                     // override is walkable to false
                     isWalkable = false;
+                    
+                    // however, this is untrue if either is a softbody and the other
+                    // is a fragmented character
+                    if (entity instanceof SoftBody && entity_in_cell instanceof FragmentedActor
+                     || entity instanceof FragmentedActor && entity_in_cell instanceof SoftBody
+                     || entity instanceof SoftBody && entity_in_cell instanceof SoftBody) {
+                        isWalkable = true;
+                    }
                 }
             }
             return isWalkable;
@@ -73,6 +83,7 @@ public class ICSlimeBehaviour extends AreaBehavior {
         @Override
         public void acceptInteraction(AreaInteractionVisitor v, boolean isCellInteraction) {
         }
+        
         
     }
 

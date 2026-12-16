@@ -55,4 +55,5 @@ public abstract class ICSlimeArea extends Area {
     public boolean isViewCentered() {
         return true;
     }
+    
 }

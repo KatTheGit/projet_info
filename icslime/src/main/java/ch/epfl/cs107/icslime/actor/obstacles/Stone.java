@@ -50,7 +50,7 @@ public class Stone extends Obstacle {
     @Override
     public void acceptInteraction(AreaInteractionVisitor v, boolean isCellInteraction) {
         // if player is interacting
-        if (v.getClass() == ICSlimePlayer.class) {
+        if (v instanceof ICSlimePlayer) {
             ICSlimePlayer player = (ICSlimePlayer) v;
 
             // find closest cell of the slime

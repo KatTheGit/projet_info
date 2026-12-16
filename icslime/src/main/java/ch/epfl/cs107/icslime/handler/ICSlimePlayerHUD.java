@@ -1,6 +1,7 @@
 package ch.epfl.cs107.icslime.handler;
 
 import ch.epfl.cs107.icslime.actor.FragmentType;
+import ch.epfl.cs107.icslime.actor.ICSlimePlayer;
 import ch.epfl.cs107.play.engine.actor.Graphics;
 import ch.epfl.cs107.play.engine.actor.ImageGraphics;
 import ch.epfl.cs107.play.io.ResourcePath;
@@ -44,7 +45,6 @@ import static java.lang.Math.sqrt;
  * au-dessus des autres éléments graphiques, sa taille s'adapte au rapport
  * largeur/hauteur du canevas.</p>
  */
-
 public final class ICSlimePlayerHUD implements Graphics {
     private final static int GRAPHIC_DEPTH = 2000;
     private final static int FRAGMENT_ICON_SOURCE_X = 768;
@@ -63,17 +63,14 @@ public final class ICSlimePlayerHUD implements Graphics {
     private final static int HUD_BAR_HEIGHT_DIVISOR = 100;
     private final static float BAR_BORDER_THICKNESS = .1f;
     private final static float BAR_FILL_THICKNESS = 0.5f;
-    /* TODO: Enlever ce commentaire un fois que ICSlimePlayer est implémenté
     private final ICSlimePlayer player;
 
     public ICSlimePlayerHUD(ICSlimePlayer player) {
         this.player = player;
     }
-     */
 
     @Override
     public void draw(Canvas canvas) {
-        /* TODO: Enlever ce commentaire un fois que player.getMoney() et MAX_MONEY sont implémentés
         double width = canvas.getTransform().getX().getX();
         double height = canvas.getTransform().getY().getY();
         double ratio = canvas.getWidth() / (double) canvas.getHeight();
@@ -88,7 +85,7 @@ public final class ICSlimePlayerHUD implements Graphics {
         float rectangleHeight = HUD_BAR_HEIGHT_MULTIPLIER * (float) sqrt(height * width) / HUD_BAR_HEIGHT_DIVISOR;
         float rectangleWidth = HUD_BAR_WIDTH_MULTIPLIER * (float) sqrt(height * width) / HUD_BAR_DIVISOR;
 
-        float goldWidth = rectangleWidth * (float) player.getMoney() / ICSlimePlayer.MAX_MONEY;
+        float goldWidth = rectangleWidth * (float) player.getWealth() / ICSlimePlayer.MAX_WEALTH;
 
         double dx = hudAnchor.x + width - rectangleWidth - width / HUD_BOTTOM_OFFSET;
         double dy = hudAnchor.y + height / HUD_BOTTOM_OFFSET;
@@ -108,12 +105,10 @@ public final class ICSlimePlayerHUD implements Graphics {
                 new Vector(rectangleWidth, rectangleHeight),
                 new Vector(startX, rectangleHeight)
         )), Transform.I.translated(dx, dy), Color.YELLOW, null, 0, BAR_FILL_THICKNESS, GRAPHIC_DEPTH);
-         */
     }
 
     private void drawFragment(FragmentType type, double width, double height,
                               Vector hudAnchor, Canvas canvas) {
-        /* TODO: Enlever ce commentaire un fois que player.getFragmentsCount est implémenté
         double fragmentRawY;
         var fragmentFileName = "icslime/fragment/" + switch (type) {
             case RED -> {
@@ -132,7 +127,7 @@ public final class ICSlimePlayerHUD implements Graphics {
         };
         double dw = width / HUD_BASE_HORIZONTAL_OFFSET;
         double dh = 0;
-        int count = player.getFragmentsCount(type);
+        int count = player.getFragmentCount(type);
         double spacing = Math.min(width / FRAGMENT_ICON_SPACING_DIVISOR,
                 (width - width / FRAGMENT_ICON_DISPLAY_DIVISOR) / Math.max(1, count));
         for (int f = 0; f < count; ++f) {
@@ -142,7 +137,5 @@ public final class ICSlimePlayerHUD implements Graphics {
                     hudAnchor.add(new Vector(f * spacing - dw, fragmentRawY * height + dh)), 1, GRAPHIC_DEPTH);
             image.draw(canvas);
         }
-         */
-
     }
 }
