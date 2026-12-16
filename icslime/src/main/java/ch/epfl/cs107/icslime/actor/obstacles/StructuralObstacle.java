@@ -1,12 +1,8 @@
 package ch.epfl.cs107.icslime.actor.obstacles;
 
-import java.util.ArrayList;
-import java.util.List;
-
 import ch.epfl.cs107.play.areagame.area.Area;
 import ch.epfl.cs107.play.areagame.handler.AreaInteractionVisitor;
 import ch.epfl.cs107.play.math.DiscreteCoordinates;
-import ch.epfl.cs107.play.math.Orientation;
 
 /**
  * A static, decorative obstacle (tree, rock, cactus, igloo, ...) placed on the area grid.

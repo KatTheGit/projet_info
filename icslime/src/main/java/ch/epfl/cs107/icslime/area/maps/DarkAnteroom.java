@@ -7,6 +7,7 @@ import ch.epfl.cs107.icslime.area.ICSlimeArea;
 import ch.epfl.cs107.play.engine.actor.Background;
 import ch.epfl.cs107.play.engine.actor.Foreground;
 import ch.epfl.cs107.play.math.DiscreteCoordinates;
+import ch.epfl.cs107.icslime.actor.obstacles.Block;
 import ch.epfl.cs107.icslime.actor.obstacles.Stone;
 
 // this room extends the room "blueprint" and we override its functions
@@ -33,6 +34,11 @@ public final class DarkAnteroom extends ICSlimeArea {
         registerActor(new Stone(this, new DiscreteCoordinates(8, 6)));
         registerActor(new Stone(this, new DiscreteCoordinates(9, 5)));
         registerActor(new Stone(this, new DiscreteCoordinates(9, 6)));
+        registerActor(new Block(this, new DiscreteCoordinates(3, 6)));
+        registerActor(new Block(this, new DiscreteCoordinates(3, 7)));
+        registerActor(new Block(this, new DiscreteCoordinates(3, 8)));
+        registerActor(new Block(this, new DiscreteCoordinates(8, 12)));
+        registerActor(new Block(this, new DiscreteCoordinates(9, 12)));
         registerActor(new Fragment(this, new DiscreteCoordinates(6, 15), FragmentType.GREEN));
         registerActor(new Fragment(this, new DiscreteCoordinates(14, 4), FragmentType.BLUE));
         registerActor(new Fragment(this, new DiscreteCoordinates(12, 2), FragmentType.BLUE));

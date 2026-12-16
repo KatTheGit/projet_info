@@ -2,16 +2,11 @@ package ch.epfl.cs107.icslime.actor;
 
 import static ch.epfl.cs107.icslime.KeyBindings.PLAYER_QWERT;
 
-import java.util.Collections;
-import java.util.List;
-import java.util.ArrayList;
-
 import ch.epfl.cs107.icslime.KeyBindings.PlayerKeyBindings;
 import ch.epfl.cs107.icslime.actor.util.RandomGenerator;
 import ch.epfl.cs107.icslime.handler.ICSlimeInteractionHandler;
 import ch.epfl.cs107.icslime.handler.ICSlimePlayerHUD;
 import ch.epfl.cs107.play.areagame.actor.Interactable;
-import ch.epfl.cs107.play.areagame.actor.Interactor;
 import ch.epfl.cs107.play.areagame.area.Area;
 import ch.epfl.cs107.play.areagame.handler.AreaInteractionVisitor;
 import ch.epfl.cs107.play.engine.actor.OrientedAnimation;
@@ -24,7 +19,7 @@ import ch.epfl.cs107.play.window.Keyboard;
 
 // player. many properties are defined by overriding abstract functions
 // of its superclasses and interface(s). Inherits from our actor we defined.
-public class ICSlimePlayer extends FragmentedActor implements Interactor, ICSlimeInteractionHandler {
+public class ICSlimePlayer extends FragmentedActor implements ICSlimeInteractionHandler {
 
     private final static int MOVE_DURATION = 6;
     private static PlayerKeyBindings PLAYER_KEYBINDS = PLAYER_QWERT; // set a default
@@ -107,7 +102,7 @@ public class ICSlimePlayer extends FragmentedActor implements Interactor, ICSlim
             tryingToMove = true;
             if (!isDisplacementOccurs()) {
                 orientate(orientation);
-                boolean canMove = move(MOVE_DURATION);
+                boolean canMove = this.move(MOVE_DURATION);
                 // we are moving, so set walking animation
                 if (this.slimeState != SlimeState.WALK && canMove) {
                     this.slimeState = SlimeState.WALK;
@@ -176,15 +171,6 @@ public class ICSlimePlayer extends FragmentedActor implements Interactor, ICSlim
         return true;
     }
 
-    // I don't see the advantage of an "interactionhandler", so I won't use it.
-
-    //class ICSlimePlayerInteractor implements ICSlimeInteractionHandler {
-    //    @Override
-    //    public void interactWith(Interactable other, boolean isCellInteraction) {
-    //        other.acceptInteraction(this, isCellInteraction);
-    //    }
-    //}
-
     // wealth getters and setters
     public void setWealth(int value) {
         this.wealth = value;
@@ -198,6 +184,8 @@ public class ICSlimePlayer extends FragmentedActor implements Interactor, ICSlim
             this.setWealth(MAX_WEALTH);
         }
     }
+
+    // Whether the player is trying to move (holding movement keys)
     public boolean tryingToMove() {
         return this.tryingToMove;
     }
@@ -206,5 +194,17 @@ public class ICSlimePlayer extends FragmentedActor implements Interactor, ICSlim
     protected void successfulGrowthAftermath() {
         setAnimation();
     }
-    
+
+    public void forceMove(int frames) {
+        this.move(frames);
+    }
+
+    public int getDirectionalStrength() {
+        return switch (this.getOrientation()) {
+            case LEFT -> this.getFragmentCount(FragmentType.GREEN);
+            case RIGHT -> this.getFragmentCount(FragmentType.GREEN);
+            case UP -> this.getFragmentCount(FragmentType.BLUE);
+            case DOWN -> this.getFragmentCount(FragmentType.BLUE);
+        };
+    }   
 }

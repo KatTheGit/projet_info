@@ -1,20 +1,15 @@
 package ch.epfl.cs107.icslime.actor.obstacles;
 
-import ch.epfl.cs107.play.areagame.actor.AreaEntity;
 import ch.epfl.cs107.play.areagame.actor.MovableAreaEntity;
 import ch.epfl.cs107.play.areagame.area.Area;
-import ch.epfl.cs107.play.areagame.handler.AreaInteractionVisitor;
-import ch.epfl.cs107.play.engine.actor.Sprite;
 import ch.epfl.cs107.play.math.DiscreteCoordinates;
-import ch.epfl.cs107.play.math.Orientation;
-import ch.epfl.cs107.play.window.Canvas;
 
 import java.util.ArrayList;
 import java.util.List;
 
 import static ch.epfl.cs107.play.math.Orientation.DOWN;
 
-public abstract class Obstacle extends AreaEntity {
+public abstract class Obstacle extends MovableAreaEntity {
     private int width;
     private int height;
     Obstacle(Area area, DiscreteCoordinates position, int width, int height) {
@@ -48,4 +43,18 @@ public abstract class Obstacle extends AreaEntity {
     void remove() {
         this.getOwnerArea().unregisterActor(this);
     }
+    @Override
+    public boolean isCellInteractable() {
+        return true;
+    }
+    @Override
+    public boolean isViewInteractable() {
+        return true;
+    }
+    @Override
+    public boolean takeCellSpace() {
+        return true;
+    }
+    
+
 }

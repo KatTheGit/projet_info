@@ -40,14 +40,6 @@ public class Stone extends Obstacle {
         return !destroyed;
     }
     @Override
-    public boolean isCellInteractable() {
-        return true;
-    }
-    @Override
-    public boolean isViewInteractable() {
-        return true;
-    }
-    @Override
     public void acceptInteraction(AreaInteractionVisitor v, boolean isCellInteraction) {
         // if player is interacting
         if (v instanceof ICSlimePlayer) {

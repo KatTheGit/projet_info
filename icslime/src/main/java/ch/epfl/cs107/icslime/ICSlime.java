@@ -6,10 +6,6 @@ import ch.epfl.cs107.play.math.DiscreteCoordinates;
 import ch.epfl.cs107.play.math.Orientation;
 import ch.epfl.cs107.play.window.Keyboard;
 import ch.epfl.cs107.play.window.Window;
-
-import static ch.epfl.cs107.icslime.KeyBindings.*;
-import static ch.epfl.cs107.play.math.Orientation.DOWN;
-
 import ch.epfl.cs107.icslime.actor.ICSlimePlayer;
 import ch.epfl.cs107.icslime.area.ICSlimeArea;
 import ch.epfl.cs107.icslime.area.maps.DarkAnteroom;

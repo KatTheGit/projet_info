@@ -6,7 +6,6 @@ import ch.epfl.cs107.icslime.actor.FragmentedActor;
 import ch.epfl.cs107.icslime.actor.SoftBody;
 import ch.epfl.cs107.play.areagame.actor.Interactable;
 import ch.epfl.cs107.play.areagame.area.AreaBehavior;
-import ch.epfl.cs107.play.areagame.area.AreaBehavior.Cell;
 import ch.epfl.cs107.play.areagame.handler.AreaInteractionVisitor;
 import ch.epfl.cs107.play.window.Window;
 

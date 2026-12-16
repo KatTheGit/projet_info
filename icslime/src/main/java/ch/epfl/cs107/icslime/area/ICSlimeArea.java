@@ -8,7 +8,6 @@ import ch.epfl.cs107.play.window.Window;
 
 public abstract class ICSlimeArea extends Area {
     public final static float DEFAULT_SCALE_FACTOR = 13.f;
-	private float cameraScaleFactor = DEFAULT_SCALE_FACTOR;
     /**
      * Area specific callback to initialise the instance
      */
