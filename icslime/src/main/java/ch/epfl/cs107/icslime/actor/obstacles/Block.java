@@ -4,7 +4,6 @@ import java.util.Collections;
 import java.util.List;
 
 import ch.epfl.cs107.icslime.actor.ICSlimePlayer;
-import ch.epfl.cs107.icslime.handler.ICSlimeInteractionHandler;
 import ch.epfl.cs107.play.areagame.actor.Interactable;
 import ch.epfl.cs107.play.areagame.actor.Interactor;
 import ch.epfl.cs107.play.areagame.area.Area;
@@ -14,7 +13,11 @@ import ch.epfl.cs107.play.math.DiscreteCoordinates;
 import ch.epfl.cs107.play.math.Orientation;
 import ch.epfl.cs107.play.window.Canvas;
 
-public class Block extends Obstacle implements ICSlimeInteractionHandler, Interactor {
+/**
+ * 
+ * A pushable obstacle.
+ */
+public class Block extends Obstacle implements AreaInteractionVisitor, Interactor {
 
     private Sprite sprite;
     private boolean attemptingPush;
@@ -97,10 +100,7 @@ public class Block extends Obstacle implements ICSlimeInteractionHandler, Intera
     public void interactWith(Interactable other, boolean isCellInteraction) {
         other.acceptInteraction(this, isCellInteraction);
     }
-    public int getPushCount() {
-        return this.currentPushCount;
-    }
-    public boolean isAttemptingPush() {
+    protected boolean isAttemptingPush() {
         return this.attemptingPush;
     }
 }

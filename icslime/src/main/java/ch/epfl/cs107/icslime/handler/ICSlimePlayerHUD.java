@@ -85,7 +85,7 @@ public final class ICSlimePlayerHUD implements Graphics {
         float rectangleHeight = HUD_BAR_HEIGHT_MULTIPLIER * (float) sqrt(height * width) / HUD_BAR_HEIGHT_DIVISOR;
         float rectangleWidth = HUD_BAR_WIDTH_MULTIPLIER * (float) sqrt(height * width) / HUD_BAR_DIVISOR;
 
-        float goldWidth = rectangleWidth * (float) player.getWealth() / ICSlimePlayer.MAX_WEALTH;
+        float goldWidth = rectangleWidth * (float) player.getWealth() / ICSlimePlayer.getMaxWealth();
 
         double dx = hudAnchor.x + width - rectangleWidth - width / HUD_BOTTOM_OFFSET;
         double dy = hudAnchor.y + height / HUD_BOTTOM_OFFSET;

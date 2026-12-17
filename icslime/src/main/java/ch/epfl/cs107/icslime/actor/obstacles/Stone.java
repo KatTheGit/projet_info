@@ -12,6 +12,11 @@ import ch.epfl.cs107.play.math.Orientation;
 import ch.epfl.cs107.play.math.Vector;
 import ch.epfl.cs107.play.window.Canvas;
 
+/**
+ * Represents a stone that can be destroyed by the player if
+ * pushed into.
+ * 
+ */
 public class Stone extends Obstacle {
 
 
@@ -39,6 +44,11 @@ public class Stone extends Obstacle {
         // only returns false if the stone is destroyed.
         return !destroyed;
     }
+    /**
+     * Overridden to add its destruction behaviour.
+     * 
+     * @see ch.epfl.cs107.play.areagame.actor.Interactable#acceptInteraction(ch.epfl.cs107.play.areagame.handler.AreaInteractionVisitor, boolean)
+     */
     @Override
     public void acceptInteraction(AreaInteractionVisitor v, boolean isCellInteraction) {
         // if player is interacting
@@ -69,6 +79,11 @@ public class Stone extends Obstacle {
         }
     }
 
+    /**
+     * Overridden to draw its sprite or its explosion animation.
+     * 
+     * @see ch.epfl.cs107.play.engine.actor.Actor#draw(ch.epfl.cs107.play.window.Canvas)
+     */
     @Override
     public void draw(Canvas canvas) {
         if (!destroyed) {
@@ -79,6 +94,11 @@ public class Stone extends Obstacle {
         }
     }
 
+    /**
+     * Overridden to update its own behaviours.
+     * 
+     * @see ch.epfl.cs107.play.areagame.actor.MovableAreaEntity#update(float)
+     */
     @Override
     public void update(float deltaTime) {
         

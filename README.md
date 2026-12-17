@@ -1,4 +1,26 @@
-# Question 1
+# ICSlime
+
+ICSlime est un jeu où le joueur est un slime d'un élément pris au hasard. En ramassant des fragments de différentes couleurs, le joueur peut augmenter en hauteur, largeur, et vitalité. Il peut aussi les lancer, ce qui réduit ces propriétés. Celles-ci changent comment le joueur intéragit avec le niveau!
+
+## Touches
+
+- W, A, S, D: déplacement du joeur
+- E: reset du jeu
+- R: tirer fragment rouge
+- G: tirer fragment vert
+- B: tirer fragment bleu
+
+(Contrôles par défault, entendues pour un clavier QWERTY)
+
+## Documentation
+
+La documentation interne liée à la conception du jeu se trouve dans [CONCEPTION](CONCEPTION.md).
+
+Toutes les classes que ont étées implémentés ont de la documentation par commentaire en format Javadoc.
+
+## Réponses aux questions
+
+### Question 1
 
 Comment pourriez-vous en tirer parti pour mettre en oeuvre un jeu de Pacman par exemple ? Que suffirait-il de définir ?
 
@@ -11,14 +33,14 @@ Comment pourriez-vous en tirer parti pour mettre en oeuvre un jeu de Pacman par 
 
 Pour un jeu si différent, ce n'est pas beaucoup de modifications, et surtout il n'y a presque pas de refactoring.
 
-# Question 2
+### Question 2
 
 Pourquoi un type énuméré pour représenter les catégories de fragments plutôt que des
 sous-classes ?
 
 Les fragments ont tous le même comportement et la même structure, à part pour deux différences qui sont l'attribut qu'ils font croître chez le joueur et leurs animations. Il est donc beaucoup plus efficace et moins redondant d'en faire un même classe avec un type énuméré qui représente leur comportement. Une sous classe est plus adéquate pour représenter des structures avec plus de variation.
 
-# Question 3
+### Question 3
 
 `SoftBody` représente un objet dont le comportement nécessite une exception dans `ICSlimeAreaBehaviour::canEnter`. D'où, il faut:
 - Que cette propriété puisse facilement être attribuée à n'importe quelle classe
@@ -30,4 +52,4 @@ Vérifier individuellement si une classe se comporte selon cette propriété né
 - est moins lisible
 - nécessite une mise à jour de `canEnter` à chaque fois qu'on ajout une nouvelle classe avec le comportement.
 
-# Question 4
+### Question 4

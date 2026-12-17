@@ -1,6 +1,5 @@
 package ch.epfl.cs107.icslime.actor;
 
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
@@ -9,19 +8,23 @@ import java.util.Map;
 import ch.epfl.cs107.play.areagame.area.Area;
 import ch.epfl.cs107.play.math.DiscreteCoordinates;
 import ch.epfl.cs107.play.math.Orientation;
-import ch.epfl.cs107.play.math.Vector;
 
-// Represents a character able to pick up fragments.
+/**
+ * Represents an actor that interacts with fragments. This actor can pick up fragments,  grow
+ * accordingly, and throw fragments. It is used by {@link ICSlimePlayer}.
+ */
 public abstract class FragmentedActor extends ICSlimeActor {
 
     private static int STARTING_RED_FRAGMENTS = 25;
 
-    private int currentWidth = 1;
-    private int currentHeight = 1;
-
     // inventory containing how many fragments we have of each.
     private Map<FragmentType, Integer> fragmentInventory = new HashMap<FragmentType, Integer>();
 
+    /**
+     * Overridden for the extra bejaviour of attempting growth/shrinking.
+     * 
+     * @see ch.epfl.cs107.play.areagame.actor.MovableAreaEntity#update(float)
+     */
     @Override
     public void update(float deltaTime) {
          //attempt growth, if still
@@ -123,18 +126,6 @@ public abstract class FragmentedActor extends ICSlimeActor {
         return true;
     }
 
-    // As defined in GhostPlayer.java of tutorial 2.
-    @Override
-    public List<DiscreteCoordinates> getCurrentCells() {
-        List<DiscreteCoordinates> currentCells = new ArrayList<DiscreteCoordinates>();
-        for (int x = 0; x < currentWidth; x++) {
-            for (int y = 0; y < currentHeight; y++) {
-                currentCells.add(getCurrentMainCellCoordinates().jump(new Vector(x, y)));
-            }
-        }
-        return currentCells;
-    }
-
     public FragmentedActor(Area area, Orientation orientation, DiscreteCoordinates coordinates) {
         super(area, orientation, coordinates);
         this.fragmentInventory.put(FragmentType.RED, STARTING_RED_FRAGMENTS);
@@ -158,12 +149,6 @@ public abstract class FragmentedActor extends ICSlimeActor {
             return;
         }
         this.fragmentInventory.merge(fragmentType, -count, Integer::sum);
-    }
-    public int getCurrentWidth() {
-        return this.currentWidth;
-    }
-    public int getCurrentHeight() {
-        return this.currentHeight;
     }
 
     // runs when growth occurs.

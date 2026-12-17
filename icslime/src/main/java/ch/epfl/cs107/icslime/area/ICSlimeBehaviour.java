@@ -9,7 +9,13 @@ import ch.epfl.cs107.play.areagame.area.AreaBehavior;
 import ch.epfl.cs107.play.areagame.handler.AreaInteractionVisitor;
 import ch.epfl.cs107.play.window.Window;
 
-
+/**
+ * 
+ * This class is used by most of the rest of the code (it is set as the behaviour
+ * for our area in {@link ICSlimeArea}) as it implements new behaviours useful
+ * to this game. Notably, the cells for our own maps and new canEnter behaviour modified
+ * to handle {@link SoftBody} objects as intended.
+ */
 public class ICSlimeBehaviour extends AreaBehavior {
 
     // CLASS CONSTRUCTOR for areabehaviour
@@ -25,7 +31,7 @@ public class ICSlimeBehaviour extends AreaBehavior {
         }
     }
 
-    // individual cells i think???
+    
     public class ICSlimeCell extends Cell {
         private final ICSlimeCellType type;
 
@@ -86,7 +92,7 @@ public class ICSlimeBehaviour extends AreaBehavior {
         
     }
 
-    // enumerates all the cell types
+
     public enum ICSlimeCellType {
         //https://stackoverflow.com/questions/25761438/understanding-bufferedimage-getrgb-output-values
         NONE (0, false),

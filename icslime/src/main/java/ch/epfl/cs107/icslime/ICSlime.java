@@ -45,7 +45,7 @@ public final class ICSlime extends AreaGame {
         // run the normal function from AreaGame to update the game
         super.update(deltaTime);
 
-        // our own things to put in update
+        
         Keyboard keyboard = getWindow().getKeyboard();
         if (keyboard.get(RESET_GAME).isPressed()) {
             System.out.println("GAME RESET");

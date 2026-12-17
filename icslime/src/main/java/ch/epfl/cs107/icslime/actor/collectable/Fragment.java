@@ -12,6 +12,11 @@ import ch.epfl.cs107.play.engine.actor.Animation;
 import ch.epfl.cs107.play.math.DiscreteCoordinates;
 import ch.epfl.cs107.play.window.Canvas;
 
+/**
+ * Represents a slime fragment. Mostly used by {@link FragmentedActor}.
+ * Contains a {@link FragmentType} which changes its appearance and behaviour in
+ * {@link FragmentedActor}.
+ */
 public class Fragment extends ICSlimeCollectableAreaEntity {
 
     private FragmentType fragmentType;
@@ -29,19 +34,34 @@ public class Fragment extends ICSlimeCollectableAreaEntity {
         this(area, position, RandomGenerator.randomEnumValue(FragmentType.class));
     }
 
+    /**
+     * Overridden to add a fragment to the {@link FragmentedActor} that steps on it.
+     * 
+     * @see ch.epfl.cs107.icslime.actor.collectable.ICSlimeCollectableAreaEntity#acceptInteraction(ch.epfl.cs107.play.areagame.handler.AreaInteractionVisitor, boolean)
+     */
     @Override
     public void acceptInteraction(AreaInteractionVisitor v, boolean isCellInteraction) {
         // if player
         if (v instanceof FragmentedActor) {
-            this.collect();   
-            ICSlimePlayer player = (ICSlimePlayer) v;
+            FragmentedActor player = (FragmentedActor) v;
             player.addFragments(fragmentType, 1);
         }
+        super.acceptInteraction(v, isCellInteraction);  
     }
+    /**
+     * Overridden to draw its animation.
+     * 
+     * @see ch.epfl.cs107.play.engine.actor.Actor#draw(ch.epfl.cs107.play.window.Canvas)
+     */
     @Override
     public void draw(Canvas canvas) {
         animation.draw(canvas);
     }
+    /**
+     * Overridden to update its animation.
+     * 
+     * @see ch.epfl.cs107.icslime.actor.collectable.ICSlimeCollectableAreaEntity#update(float)
+     */
     @Override
     public void update(float deltaTime) {
         super.update(deltaTime);

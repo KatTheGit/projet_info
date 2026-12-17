@@ -6,6 +6,10 @@ import ch.epfl.cs107.play.areagame.area.Area;
 import ch.epfl.cs107.play.math.DiscreteCoordinates;
 import ch.epfl.cs107.play.window.Window;
 
+/**
+ * A subclass of {@link Area} overriding a few functions for the creation
+ * and use of areas for this game.
+ */
 public abstract class ICSlimeArea extends Area {
     public final static float DEFAULT_SCALE_FACTOR = 13.f;
     /**

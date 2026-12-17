@@ -12,7 +12,9 @@ import ch.epfl.cs107.play.window.Canvas;
 import ch.epfl.cs107.icslime.actor.ICSlimePlayer;
 import ch.epfl.cs107.icslime.actor.util.Cooldown;
 import ch.epfl.cs107.icslime.actor.util.RandomGenerator;
-
+/**
+ * A coin that can be collected by the player, increasing their wealth.
+ */
 public class Coin extends ICSlimeCollectableAreaEntity {
 
     private CoinType coinType;
@@ -24,18 +26,37 @@ public class Coin extends ICSlimeCollectableAreaEntity {
     private int ANIMATION_DURATION = 3;
     private Cooldown blinkCooldown = new Cooldown(0.125f);
 
+    /**
+     * Represents the type of a {@link Coin}.
+     * 
+     * Contains data about its value and the name of its sprite.
+     */
     public enum CoinType {
-        BRONZE,
-        SILVER,
-        GOLD;
+        BRONZE(10, "bronze"),
+        SILVER(20, "silver"),
+        GOLD(30, "gold");
 
+        int coinValue;
+        String spriteName;
+
+        CoinType(int coinValue, String spriteName) {
+            this.coinValue = coinValue;
+            this.spriteName = spriteName;
+        }
+
+        /**
+         * 
+         * @return (int) the value of the coin
+         */
         public int getValue() {
-            switch(this) {
-                case CoinType.BRONZE : return 10;
-                case CoinType.SILVER : return 20;
-                case CoinType.GOLD   : return 30;
-                default : return 0;
-            }
+            return this.coinValue;
+        }
+        /**
+         * 
+         * @return (String) the name of the sprite image, without ".png" appended.
+         */
+        public String getSpriteName() {
+            return this.spriteName;
         }
     }
 
@@ -46,29 +67,17 @@ public class Coin extends ICSlimeCollectableAreaEntity {
     public Coin(Area area, DiscreteCoordinates position, CoinType coinType) {
         super(area, position);
         this.coinType = coinType;
-        String spriteName = "";
-        switch (this.coinType) {
-            case CoinType.BRONZE -> spriteName = "bronze";
-            case CoinType.SILVER -> spriteName = "silver";
-            case CoinType.GOLD -> spriteName = "gold";
-        }
+        String spriteName = coinType.getSpriteName();
         this.animation = new Animation ("icslime/coin/"+spriteName , 10, 0.6f, 0.6f,
         this , 564, 564, new Vector(0.2f, 0.5f),
         ANIMATION_DURATION , true);
     }
 
-    @Override
-    public void acceptInteraction(AreaInteractionVisitor v, boolean isCellInteraction) {
-        System.out.println("coin interaction!");
-        // if it's a player...
-        if (v instanceof ICSlimePlayer) {
-            // let them collect the coin.
-            this.collect();
-            ICSlimePlayer player = (ICSlimePlayer) v;
-            player.addWealth(this.coinType.getValue());
-        }
-    }
-
+    /**
+     * Overridden to update its animation, and to time itself out after a delay.
+     * 
+     * @see ch.epfl.cs107.icslime.actor.collectable.ICSlimeCollectableAreaEntity#update(float)
+     */
     @Override
     public void update(float deltaTime) {
         // decrement despawn delay
@@ -86,10 +95,28 @@ public class Coin extends ICSlimeCollectableAreaEntity {
             }
         }
     }
+    /**
+     * Overridden to draw its animation.
+     * 
+     * @see ch.epfl.cs107.play.engine.actor.Actor#draw(ch.epfl.cs107.play.window.Canvas)
+     */
     @Override
     public void draw(Canvas canvas) {
         if (this.drawCoin) {
             this.animation.draw(canvas);
         }
+    }
+    /**
+     * Overridden to add wealth to the interactor if it is a player
+     * 
+     * @see ch.epfl.cs107.icslime.actor.collectable.ICSlimeCollectableAreaEntity#acceptInteraction(ch.epfl.cs107.play.areagame.handler.AreaInteractionVisitor, boolean)
+     */
+    @Override
+    public void acceptInteraction(AreaInteractionVisitor v, boolean isCellInteraction) {
+        if (v instanceof ICSlimePlayer) {
+            ICSlimePlayer player = (ICSlimePlayer) v;
+            player.addWealth(this.coinType.getValue());
+        }
+        super.acceptInteraction(v, isCellInteraction);
     }
 }

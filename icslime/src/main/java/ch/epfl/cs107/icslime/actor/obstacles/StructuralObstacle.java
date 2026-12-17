@@ -1,8 +1,15 @@
 package ch.epfl.cs107.icslime.actor.obstacles;
 
+import java.util.ArrayList;
+import java.util.List;
+
+import ch.epfl.cs107.icslime.actor.util.RandomGenerator;
 import ch.epfl.cs107.play.areagame.area.Area;
 import ch.epfl.cs107.play.areagame.handler.AreaInteractionVisitor;
+import ch.epfl.cs107.play.engine.actor.Sprite;
 import ch.epfl.cs107.play.math.DiscreteCoordinates;
+import ch.epfl.cs107.play.math.Vector;
+import ch.epfl.cs107.play.window.Canvas;
 
 /**
  * A static, decorative obstacle (tree, rock, cactus, igloo, ...) placed on the area grid.
@@ -32,12 +39,22 @@ public final class StructuralObstacle extends Obstacle {
     private final static float FOREGROUND_DEPTH = 1000f;
 
     private final Type obstacleType;
+    private Sprite sprite;
 
-    StructuralObstacle(Area area, DiscreteCoordinates position, StructuralObstacle.Type obstacleType) {
+    public StructuralObstacle(Area area, DiscreteCoordinates position, StructuralObstacle.Type obstacleType, int index) {
         super(area, position, obstacleType.width, obstacleType.length);
         this.obstacleType = obstacleType;
+        this.sprite = new Sprite("icslime/structure/" + this.obstacleType.name() + "/" + index, this.obstacleType.width, this.obstacleType.length, this);
+    }
+    public StructuralObstacle(Area area, DiscreteCoordinates position, StructuralObstacle.Type obstacleType) {
+        this(area, position, obstacleType, RandomGenerator.RANDOM.nextInt(1, obstacleType.configs.length+1));
+        System.out.println(obstacleType.configs.length);
     }
 
+    @Override
+    public void draw(Canvas canvas) {
+        this.sprite.draw(canvas);
+    }
 
     @Override
     public boolean takeCellSpace() {
@@ -53,7 +70,7 @@ public final class StructuralObstacle extends Obstacle {
     }
     @Override
     public void acceptInteraction(AreaInteractionVisitor v, boolean isCellInteraction) {
-        // TODO Auto-generated method stub
+        
     }
 
 

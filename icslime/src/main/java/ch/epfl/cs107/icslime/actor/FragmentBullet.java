@@ -8,6 +8,12 @@ import ch.epfl.cs107.play.math.Orientation;
 import ch.epfl.cs107.play.math.Vector;
 import ch.epfl.cs107.play.window.Canvas;
 
+/**
+ * Fragment projectiles shot by the player. It is of type bullet to injerit the behaviours of a bullet,
+ * and contains additional information, like the type of the fragment ({@link FragmentType}) and an animation.
+ * It also has a unique stopAftermath() to "drop" a fragment on collision.
+ * 
+ */
 public class FragmentBullet extends Bullet {
 
     private FragmentType fragmentType;
@@ -21,6 +27,11 @@ public class FragmentBullet extends Bullet {
         this.animation = new Animation (spriteName , 13 , 1.6f, 1.6f,this , 128 , 128 , new Vector( -0.3f,0.15f), 3, true);
     }
 
+    /**
+     * Overridden to also drop a fragment on collision.
+     * 
+     * @see ch.epfl.cs107.icslime.actor.Bullet#stopAftermath()
+     */
     @Override
     protected void stopAftermath() {  
         // create a fragment here.      
@@ -31,11 +42,5 @@ public class FragmentBullet extends Bullet {
     @Override
     public void draw(Canvas canvas) {
         animation.draw(canvas);
-    }
-
-    @Override
-    public void update(float deltaTime) {
-        animation.update(deltaTime);
-        super.update(deltaTime);
     }
 }

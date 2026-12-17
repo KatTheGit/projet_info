@@ -4,7 +4,6 @@ import static ch.epfl.cs107.icslime.KeyBindings.PLAYER_QWERT;
 
 import ch.epfl.cs107.icslime.KeyBindings.PlayerKeyBindings;
 import ch.epfl.cs107.icslime.actor.util.RandomGenerator;
-import ch.epfl.cs107.icslime.handler.ICSlimeInteractionHandler;
 import ch.epfl.cs107.icslime.handler.ICSlimePlayerHUD;
 import ch.epfl.cs107.play.areagame.actor.Interactable;
 import ch.epfl.cs107.play.areagame.area.Area;
@@ -17,9 +16,10 @@ import ch.epfl.cs107.play.window.Button;
 import ch.epfl.cs107.play.window.Canvas;
 import ch.epfl.cs107.play.window.Keyboard;
 
-// player. many properties are defined by overriding abstract functions
-// of its superclasses and interface(s). Inherits from our actor we defined.
-public class ICSlimePlayer extends FragmentedActor implements ICSlimeInteractionHandler {
+/**
+ * Class representing the player. Contains all behaviours unique to the player.
+ */
+public class ICSlimePlayer extends FragmentedActor implements AreaInteractionVisitor {
 
     private final static int MOVE_DURATION = 6;
     private static PlayerKeyBindings PLAYER_KEYBINDS = PLAYER_QWERT; // set a default
@@ -33,7 +33,7 @@ public class ICSlimePlayer extends FragmentedActor implements ICSlimeInteraction
     private SlimeType slimeType;
     private SlimeState slimeState = SlimeState.IDLE;
 
-    public static int MAX_WEALTH = 100;
+    private static final int MAX_WEALTH = 100;
     private int wealth = 0;
 
     private OrientedAnimation animation;
@@ -46,7 +46,7 @@ public class ICSlimePlayer extends FragmentedActor implements ICSlimeInteraction
     
     // our constructors, one of which includes slimeType
 
-    // default, verbose constructors
+    // default, verbose constructor
     public ICSlimePlayer(Area area, Orientation orientation, DiscreteCoordinates coordinates, SlimeType slimeType) {
         // call the previous constructor (I think?)
         super(area, orientation, coordinates);
@@ -61,6 +61,11 @@ public class ICSlimePlayer extends FragmentedActor implements ICSlimeInteraction
         this(area, orientation, coordinates, RandomGenerator.randomEnumValue(SlimeType.class));
     }
 
+    /**
+     * Overridden for behaviours unique to the player, like handling keybinds.
+     * 
+     * @see ch.epfl.cs107.icslime.actor.FragmentedActor#update(float)
+     */
     @Override
     public void update(float deltaTime) {
 
@@ -112,7 +117,11 @@ public class ICSlimePlayer extends FragmentedActor implements ICSlimeInteraction
         }
     }
 
-    // draws our player.
+    /**
+     * Overridden to draw the player's animation and its hud.
+     * 
+     * @see ch.epfl.cs107.play.engine.actor.Actor#draw(ch.epfl.cs107.play.window.Canvas)
+     */
     @Override
     public void draw(Canvas canvas) {
         this.animation.draw(canvas);
@@ -130,11 +139,10 @@ public class ICSlimePlayer extends FragmentedActor implements ICSlimeInteraction
     }
     @Override
     public boolean isViewInteractable() {
-        return false;
+        return true;
     }
     @Override
     public void acceptInteraction(AreaInteractionVisitor v, boolean isCellInteraction) {
-        System.out.println("Player accepted interaction");
     }
 
     @Override
@@ -142,7 +150,7 @@ public class ICSlimePlayer extends FragmentedActor implements ICSlimeInteraction
         other.acceptInteraction(this, isCellInteraction);
     }
 
-    enum SlimeState {
+    private enum SlimeState {
         WALK,
         IDLE;
     }
@@ -172,33 +180,50 @@ public class ICSlimePlayer extends FragmentedActor implements ICSlimeInteraction
     }
 
     // wealth getters and setters
-    public void setWealth(int value) {
+    private void setWealth(int value) {
         this.wealth = value;
     }
+    /**
+     * 
+     * @return (int) The wealth of the player. Gained by collecting coins.
+     */
     public int getWealth() {
         return this.wealth;
     }
+    /**
+     * @param value (int) make the player richer by this amount!
+     */
     public void addWealth(int value) {
         this.setWealth(this.getWealth() + value);
-        if (this.getWealth() > MAX_WEALTH) {
-            this.setWealth(MAX_WEALTH);
+        if (this.getWealth() > getMaxWealth()) {
+            this.setWealth(getMaxWealth());
         }
     }
 
-    // Whether the player is trying to move (holding movement keys)
+    /**
+     * 
+     * @return (boolean) whether the player is holding down movement keys.
+     */
     public boolean tryingToMove() {
         return this.tryingToMove;
     }
 
+    /**
+     * Overridden to reset its animation after growth.
+     * 
+     * 
+     * @see ch.epfl.cs107.icslime.actor.FragmentedActor#successfulGrowthAftermath()
+     */
     @Override
     protected void successfulGrowthAftermath() {
         setAnimation();
     }
 
-    public void forceMove(int frames) {
-        this.move(frames);
-    }
-
+    /**
+     * 
+     * @return (int) the strength of the player (determined by its fragment count) in
+     * its current orientation.
+     */
     public int getDirectionalStrength() {
         return switch (this.getOrientation()) {
             case LEFT -> this.getFragmentCount(FragmentType.GREEN);
@@ -206,5 +231,12 @@ public class ICSlimePlayer extends FragmentedActor implements ICSlimeInteraction
             case UP -> this.getFragmentCount(FragmentType.BLUE);
             case DOWN -> this.getFragmentCount(FragmentType.BLUE);
         };
-    }   
+    }
+    /**
+     * 
+     * @return (int) the most money a player is allowed to have.
+     */
+    public static int getMaxWealth() {
+        return MAX_WEALTH;
+    }
 }
