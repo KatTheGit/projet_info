@@ -156,7 +156,6 @@ public abstract class FragmentedActor extends ICSlimeActor {
 
     // Attemps to throw a fragment if possible.
     protected void throwFragment(FragmentType fragmentType) {
-        System.out.println("Trying to shoot a fragment: " + fragmentType);
         // return if we don't have "ammo".
         if (getFragmentCount(fragmentType) <= 1) {
             return;
@@ -164,7 +163,6 @@ public abstract class FragmentedActor extends ICSlimeActor {
         // find the first clear cell in our FOV.
         for (DiscreteCoordinates cellInFOV : this.getFieldOfViewCells()) {
             if (getOwnerArea().canEnterAreaCells(new FragmentBullet(getOwnerArea(), getOrientation(), getCurrentMainCellCoordinates(), fragmentType), Collections.singletonList(cellInFOV))) {
-                System.out.println("Actually shooting a fragment: " + fragmentType);
                 this.removeFragments(fragmentType, 1);
                 getOwnerArea().registerActor(new FragmentBullet(getOwnerArea(), getOrientation(), cellInFOV, fragmentType));
                 return;

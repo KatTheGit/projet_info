@@ -43,4 +43,12 @@ public class FragmentBullet extends Bullet {
     public void draw(Canvas canvas) {
         animation.draw(canvas);
     }
+
+    /**
+     * 
+     * @return (FragmentType) the fragment type of the bullet
+     */
+    public FragmentType getFragmentType() {
+        return this.fragmentType;
+    }
 }

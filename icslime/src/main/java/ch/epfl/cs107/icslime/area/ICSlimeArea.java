@@ -1,42 +1,59 @@
 package ch.epfl.cs107.icslime.area;
-import ch.epfl.cs107.play.io.FileSystem;
+
 import ch.epfl.cs107.play.areagame.area.Area;
+import ch.epfl.cs107.play.io.FileSystem;
 import ch.epfl.cs107.play.math.DiscreteCoordinates;
 import ch.epfl.cs107.play.window.Window;
+import ch.epfl.cs107.play.data.json.JSONObject;
+import java.util.ArrayList;
+import java.util.List;
+import ch.epfl.cs107.icslime.actor.Teleporter;
 
-/**
- * A subclass of {@link Area} overriding a few functions for the creation
- * and use of areas for this game.
- */
+/** Aire de jeu ICSlime : grille image, grille procédurale et/ou configuration JSON. */
 public abstract class ICSlimeArea extends Area {
-    public static final float DEFAULT_SCALE_FACTOR = 13.f;
-    private final GenerationMode mode;
-    protected ICSlimeArea() { this(null); }
-    protected ICSlimeArea(GenerationMode mode) { this.mode = mode; }
-    protected abstract void createArea();
-    public abstract DiscreteCoordinates getPlayerSpawnPosition();
+    public static final float DEFAULT_SCALE_FACTOR=26f;
+    private final String configName;
+    private final GenerationMode generationMode;
+    private JSONObject configuration;
+    private final List<Teleporter> teleporters=new ArrayList<>();
 
-    /**
-     * Callback to initialise the instance of the area
-     * @param window (Window): display context. Not null
-     * @param fileSystem (FileSystem): given file system. Not null
-     * @return true if the area is instantiated correctly, false otherwise
-     */
-    @Override
-    public boolean begin(Window window, FileSystem fileSystem) {
-        if (super.begin(window, fileSystem)) {
-            if (mode != null) {
-                ICSlimeBehaviour behavior = mode.buildBehavior(window, getTitle());
-                setBehavior(behavior);
-                behavior.registerCellActors(this);
-            } else {
-                setBehavior(new ICSlimeBehaviour(window, getTitle()));
-            }
-            createArea();
-            return true;
-        }
-        return false;
+    protected ICSlimeArea() { this(null,null); }
+    protected ICSlimeArea(GenerationMode generationMode) { this(null,generationMode); }
+    protected ICSlimeArea(String configName, GenerationMode generationMode) {
+        this.configName=configName;
+        this.generationMode=generationMode;
     }
-    @Override public final float getCameraScaleFactor() { return 26f; }
+
+    protected abstract void createArea();
+
+    public DiscreteCoordinates getPlayerSpawnPosition() {
+        if(configuration!=null) return ICSlimeConfigLoader.getPlayerSpawn(configuration);
+        return new DiscreteCoordinates(6,3);
+    }
+    protected final JSONObject getConfiguration() { return configuration; }
+    protected final void addTeleporter(Teleporter teleporter) {
+        teleporters.add(teleporter);
+        registerActor(teleporter);
+    }
+    public final Teleporter getOpenTeleporterFor(List<DiscreteCoordinates> playerCells) {
+        for(Teleporter t:teleporters) if(t.isOpen() && t.getCurrentCells().stream().anyMatch(playerCells::contains)) return t;
+        return null;
+    }
+
+    @Override public boolean begin(Window window, FileSystem fileSystem) {
+        if(!super.begin(window,fileSystem)) return false;
+        teleporters.clear();
+        configuration=null;
+        ICSlimeBehaviour behavior = generationMode!=null
+                ? generationMode.buildBehavior(window,getTitle())
+                : new ICSlimeBehaviour(window,getTitle());
+        setBehavior(behavior);
+        if(configName!=null) configuration=ICSlimeConfigLoader.read(configName);
+        createArea();
+        if(configuration!=null) ICSlimeConfigLoader.populate(this,configuration);
+        if(generationMode!=null) behavior.registerCellActors(this);
+        return true;
+    }
+    @Override public final float getCameraScaleFactor() { return DEFAULT_SCALE_FACTOR; }
     @Override public boolean isViewCentered() { return true; }
 }

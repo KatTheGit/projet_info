@@ -2,6 +2,7 @@ package ch.epfl.cs107.icslime.area;
 
 import java.util.Set;
 import ch.epfl.cs107.icslime.actor.FragmentedActor;
+import ch.epfl.cs107.icslime.actor.Monster;
 import ch.epfl.cs107.icslime.actor.SoftBody;
 import ch.epfl.cs107.play.areagame.actor.Interactable;
 import ch.epfl.cs107.play.areagame.area.AreaBehavior;
@@ -51,6 +52,8 @@ public class ICSlimeBehaviour extends AreaBehavior {
                 if (occupant.takeCellSpace() && entity.takeCellSpace()) {
                     if ((entity instanceof SoftBody && occupant instanceof FragmentedActor)
                             || (entity instanceof FragmentedActor && occupant instanceof SoftBody)
+                            || (entity instanceof Monster && occupant instanceof SoftBody)
+                            || (entity instanceof SoftBody && occupant instanceof Monster)
                             || (entity instanceof SoftBody && occupant instanceof SoftBody)) continue;
                     return false;
                 }
@@ -83,6 +86,7 @@ public class ICSlimeBehaviour extends AreaBehavior {
         MEADOW(0xFF80A53E, true, true, "meadow"),
         PLAIN(0xFF8A961E, true, true, "plain"),
         SNOW(0xFFCAE6F4, true, true, "snow"),
+        PARADISE(0xFFB9E8C8, true, true, "snow"),
         WATER(0xFF62ABD4, false, false, "water"),
         NULL(0, false, false, "");
         final int rgb;

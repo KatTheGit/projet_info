@@ -38,7 +38,8 @@ public class Monster /* how should I feel? */ extends ICSlimeActor implements Ar
     private ICSlimePlayer player = null;
     private boolean isTargeting = false;
     private Cooldown waitCooldown = new Cooldown(RandomGenerator.RANDOM.nextFloat(0.1f, 1.0f));
-    private Cooldown immunityCooldown = new Cooldown(1.0f);
+    private static float IMMUNITY_TIME = 1.0f;
+    private float immunitySince = IMMUNITY_TIME;
 
     private OrientedAnimation animation;
 
@@ -119,6 +120,7 @@ public class Monster /* how should I feel? */ extends ICSlimeActor implements Ar
         // update thingies
         this.animation.update(deltaTime);
         super.update(deltaTime);
+        immunitySince += deltaTime;
 
         // if player undefined, no targeting.
         if (player == null) {
@@ -170,6 +172,11 @@ public class Monster /* how should I feel? */ extends ICSlimeActor implements Ar
                 walkFrames += 5; // increase walking frames to slow walk.
             }
         }
+
+        if (this.health <= 0 && this.monsterState != MonsterState.DEAD) {
+            this.setState(MonsterState.DEAD);
+        }
+
         switch (this.monsterState) {
             case IDLE -> {
                 if (isDisplacementOccurs()) {
@@ -259,7 +266,7 @@ public class Monster /* how should I feel? */ extends ICSlimeActor implements Ar
                     getOwnerArea().registerActor(
                         new Coin(getOwnerArea(), getCurrentMainCellCoordinates(), this.strength.getCoinType())
                     );
-                    this.remove();
+                    //this.remove(); // THIS IS DONE MY MONSTERWAVE NOW
                 }
             }
         }
@@ -312,9 +319,32 @@ public class Monster /* how should I feel? */ extends ICSlimeActor implements Ar
      */
     @Override
     public void interactWith(Interactable other, boolean isCellInteraction) {
-        if (other instanceof ICSlimePlayer) {
+
+        if (other instanceof ICSlimePlayer && !isCellInteraction) {
             ICSlimePlayer player = (ICSlimePlayer) other;
             this.player = player;
+            if (player.getSlimeState() == ICSlimePlayer.SlimeState.ATTACK) {
+                // take damage
+                if (this.immunitySince > IMMUNITY_TIME) {
+                    immunitySince = 0.0f;
+                    this.health -= 1;
+                    System.out.println("damage!");
+                }
+            }
+        }
+        if (other instanceof FragmentBullet) {
+            FragmentBullet bullet = (FragmentBullet) other;
+            if (bullet.getCurrentMainCellCoordinates().equals(this.getCurrentMainCellCoordinates())) {
+
+                int damage = 0;
+                switch (bullet.getFragmentType()) {
+                    case RED ->  damage = 100;
+                    case GREEN ->  damage = 1;
+                    case BLUE ->  damage = 1;
+                }   
+                this.health -= damage;
+                bullet.remove();
+            }
         }
         other.acceptInteraction(this, isCellInteraction);
     }
@@ -342,10 +372,10 @@ public class Monster /* how should I feel? */ extends ICSlimeActor implements Ar
     @Override
     public void acceptInteraction(AreaInteractionVisitor v, boolean isCellInteraction) {
         if (v != this) {
-            System.out.println("acceptInteraction: " + v);   
+            //System.out.println("acceptInteraction: " + v);   
             if (v instanceof ICSlimePlayer) {
                 ICSlimePlayer player = (ICSlimePlayer) v;
-                
+
             }
         }
     }
@@ -378,5 +408,8 @@ public class Monster /* how should I feel? */ extends ICSlimeActor implements Ar
                 return Orientation.DOWN;
             }
         }
+    }
+    public boolean isAlive() {
+        return (this.monsterState == MonsterState.DEAD);
     }
 }

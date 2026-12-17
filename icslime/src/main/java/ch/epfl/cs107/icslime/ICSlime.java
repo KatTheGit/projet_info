@@ -1,65 +1,57 @@
 package ch.epfl.cs107.icslime;
 
+import ch.epfl.cs107.icslime.actor.ICSlimePlayer;
+import ch.epfl.cs107.icslime.actor.Teleporter;
+import ch.epfl.cs107.icslime.area.ICSlimeArea;
+import ch.epfl.cs107.icslime.area.maps.Battlefield;
+import ch.epfl.cs107.icslime.area.maps.DarkAnteroom;
+import ch.epfl.cs107.icslime.area.maps.Island;
+import ch.epfl.cs107.icslime.area.maps.Paradise;
 import ch.epfl.cs107.play.areagame.AreaGame;
 import ch.epfl.cs107.play.io.FileSystem;
 import ch.epfl.cs107.play.math.DiscreteCoordinates;
 import ch.epfl.cs107.play.math.Orientation;
 import ch.epfl.cs107.play.window.Keyboard;
 import ch.epfl.cs107.play.window.Window;
-import ch.epfl.cs107.icslime.actor.ICSlimePlayer;
-import ch.epfl.cs107.icslime.area.ICSlimeArea;
-import ch.epfl.cs107.icslime.area.maps.DarkAnteroom;
-import ch.epfl.cs107.icslime.area.maps.DiamondLand;
-import ch.epfl.cs107.icslime.actor.Door;
 
+/** Jeu principal et gestion des transitions entre les aires. */
 public final class ICSlime extends AreaGame {
     private ICSlimePlayer player;
+    private ICSlimeArea currentArea;
+    private static final int RESET_GAME=KeyBindings.RESET_GAME;
 
-    private int RESET_GAME = KeyBindings.RESET_GAME;
-
-    @Override
-    public String getTitle() {
-        return "ICSlime";
-    }
-
+    @Override public String getTitle() { return "ICSlime"; }
     private void createAreas() {
         addArea(new DarkAnteroom());
-        addArea(new DiamondLand());
+        addArea(new Island());
+        addArea(new Battlefield());
+        addArea(new Paradise());
     }
-    private void initArea(String areaKey) {
-        ICSlimeArea area = (ICSlimeArea) setCurrentArea(areaKey, true);
-        DiscreteCoordinates coords = area.getPlayerSpawnPosition();
-        player = new ICSlimePlayer(area, Orientation.DOWN, coords);
-        area.registerActor(player);
+    private void initArea(String key, DiscreteCoordinates spawn) {
+        currentArea=(ICSlimeArea)setCurrentArea(key,true);
+        DiscreteCoordinates start=spawn==null?currentArea.getPlayerSpawnPosition():spawn;
+        player=new ICSlimePlayer(currentArea,Orientation.DOWN,start);
+        currentArea.registerActor(player);
     }
+    private void initArea(String key) { initArea(key,null); }
 
-    @Override
-    public boolean begin(Window window, FileSystem fileSystem) {
-        if (super.begin(window, fileSystem)) {
-            createAreas();
-            initArea("DarkAnteroom");
-            return true;
-        }
-        return false;
+    @Override public boolean begin(Window window, FileSystem fileSystem) {
+        if(!super.begin(window,fileSystem)) return false;
+        createAreas();
+        initArea("DarkAnteroom");
+        return true;
     }
-
-    @Override
-    public void update(float deltaTime) {
-        // run the normal function from AreaGame to update the game
+    @Override public void update(float deltaTime) {
         super.update(deltaTime);
-
-        Door door = player.consumePendingDoor();
-        if (door != null && door.isOpen()) {
-            ICSlimeArea destination = (ICSlimeArea) setCurrentArea(door.getDestination(), false);
-            if (destination != null) player.transferTo(destination, door.getArrival());
+        Keyboard keyboard=getWindow().getKeyboard();
+        if(keyboard.get(RESET_GAME).isPressed()) {
+            begin(getWindow(),getFileSystem());
+            return;
         }
-
-        Keyboard keyboard = getWindow().getKeyboard();
-        if (keyboard.get(RESET_GAME).isPressed()) {
-            System.out.println("GAME RESET");
-            this.begin(getWindow(), getFileSystem());
+        // AreaEntity portals are checked centrally because only AreaGame can switch the active area.
+        if(player!=null && currentArea!=null) {
+            Teleporter portal=currentArea.getOpenTeleporterFor(player.getCurrentCells());
+            if(portal!=null) initArea(portal.getDestination(),portal.getArrival());
         }
-        
     }
-
 }

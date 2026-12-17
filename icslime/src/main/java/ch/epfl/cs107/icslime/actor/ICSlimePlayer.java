@@ -229,7 +229,7 @@ public class ICSlimePlayer extends FragmentedActor implements ICSlimeInteraction
     }
 
 
-    private enum SlimeState {
+    public enum SlimeState {
         WALK,
         ATTACK,
         DEATH,
@@ -336,5 +336,13 @@ public class ICSlimePlayer extends FragmentedActor implements ICSlimeInteraction
      */
     public static int getMaxWealth() {
         return MAX_WEALTH;
+    }
+
+    /**
+     * 
+     * @return (ICSlimePlayer.SlimeState) the slime's current state (i.e ATTACK, IDLE)
+     */
+    public SlimeState getSlimeState() {
+        return this.slimeState;
     }
 }
