@@ -47,22 +47,22 @@ public final class DarkAnteroom extends ICSlimeArea {
         registerActor(new Block(this, new DiscreteCoordinates(3, 8)));
         registerActor(new Block(this, new DiscreteCoordinates(8, 12)));
         registerActor(new Block(this, new DiscreteCoordinates(9, 12)));
-        registerActor(new Monster(this, new DiscreteCoordinates(12, 3), Orientation.DOWN));
+        //registerActor(new Monster(this, new DiscreteCoordinates(12, 3), Orientation.DOWN));
         registerActor(new Fragment(this, new DiscreteCoordinates(6, 15), FragmentType.GREEN));
         registerActor(new Fragment(this, new DiscreteCoordinates(14, 4), FragmentType.BLUE));
         registerActor(new Fragment(this, new DiscreteCoordinates(12, 2), FragmentType.BLUE));
-        registerActor(new StructuralObstacle(this, new DiscreteCoordinates(5, 5), StructuralObstacle.Type.DEAD_TREE2x1));
+        //registerActor(new StructuralObstacle(this, new DiscreteCoordinates(5, 5), StructuralObstacle.Type.DEAD_TREE2x1));
 
         PressurePlate blockPlate = new PressurePlate(this, new DiscreteCoordinates(4, 10), 1, 1, false);
         PressurePlate slimePlate = new PressurePlate(this, new DiscreteCoordinates(7, 11), 1, 1, true);
         registerActor(blockPlate);
         registerActor(slimePlate);
 
-        registerActor(new Teleporter(this, new DiscreteCoordinates(2, 2), 1, 1,
+        addTeleporter(new Teleporter(this, new DiscreteCoordinates(2, 2), 1, 1,
                 "DiamondLand", new DiscreteCoordinates(5, 5), Logic.TRUE));
 
         Logic bothPlates = new And(blockPlate, slimePlate);
-        registerActor(new Teleporter(this, new DiscreteCoordinates(14, 14), 2, 2,
+        addTeleporter(new Teleporter(this, new DiscreteCoordinates(14, 14), 2, 2,
                 "DiamondLand", new DiscreteCoordinates(5, 5), new PersistentSignal(bothPlates)));
     }
 

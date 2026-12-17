@@ -30,15 +30,16 @@ public final class Submit {
             Path.of("out"), // output folder in Eclipse
             TARGET_FOLDER,
             Path.of(".idea"),
-            Path.of("src", ".idea")
+            Path.of("src", ".idea"),
+            ICSLIME_RESOURCE_FOLDER.resolve("images").resolve("sprites").resolve("icslime")
     );
 
-    // Les fichiers dont le nom commence par l'un de ces préfixes sont inclus dans le rendu.
+    // Les fichiers dont le nom commence par l'un de ces prÃ©fixes sont inclus dans le rendu.
     private static final Set<String> PREFIXES_TO_SUBMIT = Set.of("readme", "conception");
     // Les fichiers dont le nom se termine par l'un de ces suffixes sont inclus dans le rendu.
     private static final Set<String> SUFFIXES_TO_SUBMIT = Set.of(
             ".java", ".png", ".ttf",
-            ".wav", ".xml", ".txt", ".md", ".pdf"
+            ".wav", ".xml", ".txt", ".md", ".pdf", ".json"
             );
 
     private static final Set<Path> RESOURCE_FILES_TO_IGNORE = Set.of(
@@ -77,7 +78,7 @@ public final class Submit {
             var zipArchive = createZipArchive(ICSLIME.resolve("src"), paths);
 
             if(TARGET_FOLDER.toFile().mkdirs()) {
-                System.out.printf("Dossier cible introuvable, création d’un nouveau à l’emplacement: %s.",
+                System.out.printf("Dossier cible introuvable, crÃ©ation dâ€™un nouveau Ã  lâ€™emplacement: %s.",
                         TARGET_FOLDER);
             }
             Files.write(SUBMISSION_FILE, zipArchive);
@@ -85,9 +86,9 @@ public final class Submit {
             long archiveSizeBytes = Files.size(SUBMISSION_FILE);
             double archiveSizeKBs = archiveSizeBytes / Math.pow(2, 10);
             double archiveSizeMBs = archiveSizeBytes / Math.pow(2, 20);
-            System.out.printf("Archive de soumission créée avec succès. Taille de l’archive: %.1f KB (%.2f MB).\n",
+            System.out.printf("Archive de soumission crÃ©Ã©e avec succÃ¨s. Taille de lâ€™archive: %.1f KB (%.2f MB).\n",
                     archiveSizeKBs, archiveSizeMBs);
-            System.out.printf("L’archive prête pour les soumissions a été créée à: %s.\n",
+            System.out.printf("Lâ€™archive prÃªte pour les soumissions a Ã©tÃ© crÃ©Ã©e Ã : %s.\n",
                     SUBMISSION_FILE.toAbsolutePath());
         } catch (IOException e) {
             System.err.println("Erreur inattendue !");

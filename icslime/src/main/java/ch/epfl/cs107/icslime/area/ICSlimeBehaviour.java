@@ -1,6 +1,5 @@
 package ch.epfl.cs107.icslime.area;
 
-import java.util.Set;
 import ch.epfl.cs107.icslime.actor.FragmentedActor;
 import ch.epfl.cs107.icslime.actor.Monster;
 import ch.epfl.cs107.icslime.actor.SoftBody;
@@ -57,6 +56,10 @@ public class ICSlimeBehaviour extends AreaBehavior {
         }
         @Override protected boolean canLeave(Interactable entity) { return true; }
         @Override protected boolean canEnter(Interactable entity) {
+
+            // make an exception for tiles (decorative tiles)
+            if (entity instanceof Tile) return true;
+
             if (!type.isWalkable) return false;
             for (Interactable occupant : entities) {
                 if (occupant.takeCellSpace() && entity.takeCellSpace()) {

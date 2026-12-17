@@ -23,11 +23,18 @@ La documentation interne liée à la conception du jeu se trouve dans [CONCEPTIO
 
 Toutes les classes et methodes publiques qui ont étées implémentés ont de la documentation par commentaires en format Javadoc.
 
+## Guide de Jeu
+
+### Parcours des aires
+
+- `DarkAnteroom` contient deux plaques qui doivent être activées simultanément pour ouvrir le passage vers `Island`. Le signal est rendu persistant afin que le passage reste ouvert.
+- `Island` combine une grille générée par `BehaviorFactory.island(...)` avec les acteurs décrits dans `example3.json`. Sa plaque 2 × 2 commande le téléporteur vers `Battlefield`.
+- `Battlefield` utilise une grille carrée générée avec `WATER` à l'extérieur et `SNOW` dans la zone solide, ainsi que les acteurs de `example4.json`. Deux plaques et deux vagues organisent la progression jusqu'au portail final.
+- `Paradise` est une aire générée avec `WATER` et `PARADISE`. Elle contient notamment un cristal, un arbre et une pièce d'or qui sert de récompense dans cette version.
+
 ## Réponses aux questions
 
 ### Question 1
-
-Comment pourriez-vous en tirer parti pour mettre en oeuvre un jeu de Pacman par exemple ? Que suffirait-il de définir ?
 
 - Un petit changement de la gestion du mouvement du joueur (pour qu'il ne puisse s'arrêter)
   - Quand un mouvement finit, on en redémarre un dans la direction d'avant, ou si possible, dans la nouvelle direction désirée
@@ -39,9 +46,6 @@ Comment pourriez-vous en tirer parti pour mettre en oeuvre un jeu de Pacman par 
 Pour un jeu si différent, ce n'est pas beaucoup de modifications, et surtout il n'y a presque pas de refactoring.
 
 ### Question 2
-
-Pourquoi un type énuméré pour représenter les catégories de fragments plutôt que des
-sous-classes ?
 
 Les fragments ont tous le même comportement et la même structure, à part pour deux différences qui sont l'attribut qu'ils font croître chez le joueur et leurs animations. Il est donc beaucoup plus efficace et moins redondant d'en faire un même classe avec un type énuméré qui représente leur comportement. Une sous classe est plus adéquate pour représenter des structures avec plus de variation.
 
@@ -58,3 +62,5 @@ Vérifier individuellement si une classe se comporte selon cette propriété né
 - nécessite une mise à jour de `canEnter` à chaque fois qu'on ajout une nouvelle classe avec le comportement.
 
 ### Question 4
+
+Nous utilisons une méthode de délégation avec passage de référence en paramètre. Cela permet de séparer les responsabilités des deux classes sans créer de dépendance permanente entre la grille et l'aire.

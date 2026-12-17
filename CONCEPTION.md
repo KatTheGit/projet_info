@@ -1,3 +1,7 @@
+# Conception
+
+Ceci est un fichier très simplifié contenant les détails de la conception de ce jeu dans les grandes lignes. Pour plus de détails voir le fichier verbose [INTERNAL_DOC](INTERNAL_DOC.md).
+
 # Classes Importantes
 
 Descriptions de classes importantes, leur utilité, leurs avantages, et les avantages qu'elle tirent d'autres classes.
@@ -6,29 +10,29 @@ Descriptions de classes importantes, leur utilité, leurs avantages, et les avan
 
 ### ICSlimePlayer
 
-La classe contenant le joueur. Elle hérite de:
-- `FragmentedActor`, qui représente un acteur qui intéragit avec les fragments.
-- de `ICSlimeActor` (FragmentedActor en hérite), qui représente de manière abstraite un acteur de taille variable pour ce jeu.
+La classe contenant le joueur. Elle hérite de :
+- `FragmentedActor`, qui représente un acteur qui interagit avec les fragments.
+- `ICSlimeActor` (dont `FragmentedActor` hérite), qui représente de manière abstraite un acteur de taille variable pour ce jeu.
 
 ### ICSlimeActor
 
-Cette classe abstraite aide à définir un acteur et expose plusieures méthodes en dispensant aux sous-classes de les implémenter, comme remove(), getFieldOfViewCells(), getCurrentCells(), getCurrentWidth(), getCurrentHeight(). Le plus possible de comportement commun a été mis ici au fil de la conception du jeu pour rendre le code plus simple.
+Cette classe abstraite aide à définir un acteur et expose plusieurs méthodes en dispensant les sous-classes de les implémenter, comme `remove()`, `getFieldOfViewCells()`, `getCurrentCells()`, `getCurrentWidth()` et `getCurrentHeight()`. Le plus possible de comportement commun a été mis ici au fil de la conception du jeu pour rendre le code plus simple.
 
 ### ICSlimeBehaviour
 
-Hérite AreaBehavior et le remplace dans le code. Cette classe redéfinit des comportements pour les rendre uniques à notre jeu, comme canEnter() qui change certaines collisions comme avec les fragments, ou ICSlimeCell qui sert à exprimer les cellules de nos niveaux.
+Hérite de `AreaBehavior` et le remplace dans le code. Cette classe redéfinit des comportements pour les rendre uniques à notre jeu, comme `canEnter()`, qui change certaines collisions, notamment avec les fragments. Sa classe interne `ICSlimeCell` sert à représenter les cellules de nos niveaux.
 
 ### Obstacle
 
-Une classe abstraite qui définit de manière générale un obstacle de taille variable et exposant une implémentation de getCurrentCells() pour éviter ce calcul à chaque sous-classe.
-Les sous-classes de Obstacle sont:
-- Block: le bloc déplacable
-- Stone: la pierre cassable
-- StructuralObstacle: un obstacle structurel
+Une classe abstraite qui définit de manière générale un obstacle de taille variable et expose une implémentation de `getCurrentCells()` pour éviter ce calcul à chaque sous-classe.
+Les sous-classes de `Obstacle` sont :
+- `Block` : le bloc déplaçable.
+- `Stone` : la pierre cassable.
+- `StructuralObstacle` : un obstacle structurel.
 
-### ISClimeCollectableAreaEntity
+### ICSlimeCollectableAreaEntity
 
-Classe abstraite qui définit un objet ramassable. Contient un comportement par défaut utilisé par toutes ses sous-classes (Coin, Fragment), qui fait que une fois que le ramassable est dans la même cellule qu'une de celles du joueur, il est ramassé (supprimé). Les sous-classes, si elles le veulent, peuvent spécifier un effet spécial à la collection.
+Classe abstraite qui définit un objet ramassable. Elle contient un comportement par défaut utilisé par ses sous-classes (`Coin`, `Fragment`) : une fois que le ramassable se trouve dans la même cellule qu'une de celles du joueur, il est ramassé (supprimé). Les sous-classes peuvent spécifier un effet spécial lors de la collecte.
 
 ## 2. Blocs et Fragments
 
@@ -38,32 +42,121 @@ Peut être ramassé par un joueur et contient un enum pour représenter son type
 
 ### FragmentedActor
 
-Une classe abstraite, sous-classe de ICSlimeActor et superclasse de ISClimePlayer, qui définit le comportement des acteurs qui intéragissent avec les fragments. Elle introduit un inventaire de fragments, une fonction qui permet de les lancer, et met déjà par défault à jour sa taille.
+Une classe abstraite, sous-classe de `ICSlimeActor` et superclasse de `ICSlimePlayer`, qui définit le comportement des acteurs qui interagissent avec les fragments. Elle introduit un inventaire de fragments, une fonction qui permet de les lancer, et met déjà à jour sa taille par défaut.
 
 ### Block
 
-Un `Block` est une classe héritant d'obstacle, qui peut être poussée comme demandé dans l'énoncé. Grâce à sa superclasse (`Obstacle`), il ne doit que implémenter sont comportement lié au fait qu'il est déplaçable, et dessiner sa sprite. Le code du déplacement est partiellement différent à ce qui est demandé dans l'énoncé.
+Un `Block` est une classe héritant d'`Obstacle`, qui peut être poussé comme demandé dans l'énoncé. Grâce à sa superclasse (`Obstacle`), il ne doit implémenter que son comportement lié au fait qu'il est déplaçable, ainsi que le dessin de son sprite. Le code du déplacement est partiellement différent de ce qui est demandé dans l'énoncé.
 
-## 3. Génération Procédurale
+## 3. Génération procédurale d'aires
 
-Fait par Mariana.
+### ICSlimeBehaviour et ICSlimeCell
 
-## 4. Champs de Bataille
+Une aire est représentée par une grille de cellules. Chaque cellule est une instance interne de `ICSlimeBehaviour.ICSlimeCell`. Elle conserve son type, ses coordonnées et un masque utilisé pour choisir la variante graphique de la tuile.
 
-### Obstacles structuraux
+Les règles de déplacement sont centralisées dans `ICSlimeCell.canEnter()`. Une cellule non praticable refuse l'entrée. Pour les cellules praticables, la méthode examine les acteurs déjà présents et empêche les superpositions bloquantes, tout en autorisant certains cas particuliers entre `FragmentedActor` et `SoftBody`.
 
-L'implémentation de ces obstacles de taille variable était facilité par le niveau d'abstraction de la classe `Obstacle`. Uniquement les constructeurs et la fonction `draw()` ont dûs être définis.
+### Tile
 
-### Monster
+`Tile` est une `AreaEntity` associée à une cellule qui sert uniquement à représenter le terrain.
 
-Une classe héritant de `ICSlimeActor`. Elle implémente les comportements nécessaires pour conformer à l'énoncé, notamment:
-- une redéfinission de getFielfOfViewCells() qui retourne sa portée (`detectionRange`).
-- une redéfinition de `draw` pour son animation.
-- une redéfinition de `update` pour son comportement unique.
-- Des enums facilitant la représentation des attributs du monstre et la "state machine" de son comportement.
+### GenerationMode et BehaviorFactory
 
-# Déviations par rapport à l'énoncé
+`GenerationMode` est une interface qui expose `buildBehavior(window, areaTitle)`. Elle permet à `ICSlimeArea` de demander la construction d'un comportement sans dépendre directement de la forme de la grille.
 
-## Block
+`BehaviorFactory` implémente cette interface et stocke un tableau `ICSlimeCellType[][]`. Ses méthodes statiques construisent ce tableau avant que `buildBehavior()` le transmette à `ICSlimeBehaviour`. Les méthodes peuvent construire une aire en fonction de plusieures formes.
 
-Le déplacement n'est pas fait conformément à l'énoncé. L'énoncé demande de téleporter le bloc poussé de l'autre côté de la chaine de blocs. Pour avoir une animation plus agréable, notre implémentation les fait se déplacer un à un avec la méthode `move()`.
+### ICSlimeArea
+
+`ICSlimeArea` centralise l'initialisation des aires ICSlime. Ses constructeurs permettent de fournir une `GenerationMode`, un nom de configuration JSON, ou les deux. Lors de `begin()`, l'aire installe d'abord son comportement (généré ou lu depuis une image), charge ensuite le JSON s'il a été spécifié, appelle `createArea()`, ajoute les acteurs déclarés dans le fichier, puis enregistre les `Tile` si une génération procédurale est utilisée.
+
+Cette organisation sépare la géométrie du terrain, la création des acteurs propres à une aire et les données variables conservées dans un fichier JSON. `getPlayerSpawnPosition()` utilise la position du JSON lorsqu'une configuration est chargée ; sinon, la position par défaut est `(6,3)`, que certaines aires peuvent redéfinir.
+
+### Door et Teleporter
+
+`Door` est une `AreaEntity` traversable qui conserve le nom de l'aire de destination, les coordonnées d'arrivée et un signal `Logic`. `isOpen()` retourne l'état de ce signal.
+
+`Teleporter` spécialise `Door` pour gérer une zone de taille configurable et une animation de portail. Le portail n'est dessiné que lorsqu'il est ouvert.
+
+### PressurePlate et PersistentSignal
+
+`PressurePlate` est une `AreaEntity` qui implémente `Logic`. La plaque est active uniquement lorsque l'ensemble de ses cellules est couvert.
+
+## 4. Création d'acteurs au moyen de fichiers JSON
+
+### ICSlimeConfigLoader
+
+Une aire peut recevoir le nom d'un fichier JSON dans son constructeur. `ICSlimeArea` conserve ce nom et `ICSlimeConfigLoader` lit le fichier correspondant dans le répertoire `configs`.
+
+## 5. Vagues de monstres et aires finales
+
+### MonsterWave
+
+`MonsterWave` est une `AreaEntity` invisible, traversable et non interactive. Elle implémente également `Logic` afin de pouvoir servir de condition à un autre élément du jeu. Sa construction reçoit l'aire, la position, le signal déclencheur, la difficulté et le rayon de génération.
+
+À chaque `update()`, `MonsterWave` vérifie si son signal déclencheur est actif et si la vague n'a pas encore été lancée. Le booléen `triggered` empêche un second déclenchement. Une fois activée, la vague construit une réserve de positions candidates dans le carré centré sur sa position, de rayon `radius` : les décalages en x et en y vont de `-radius` à `+radius`.
+
+### Battlefield
+
+`Battlefield` combine une grille procédurale carrée de 32 × 32, construite avec `WATER` à l'extérieur et `SNOW` dans la zone solide, et les acteurs décrits dans `example4.json`. Le fichier fournit notamment les obstacles structurels, fragments, blocs, pierres, pièces et la position de départ du joueur.
+
+### Enregistrement des aires dans le jeu
+
+La méthode `createAreas()` de `ICSlime` ajoute `DarkAnteroom`, `Island`, `Battlefield` et `Paradise`. Le jeu commence dans `DarkAnteroom`. À chaque mise à jour, il recherche un téléporteur ouvert recouvert par les cellules du joueur ; si un passage est trouvé, il initialise l'aire de destination et replace le joueur à la coordonnée d'arrivée du téléporteur.
+
+## Mécaniques et classes importantes
+
+### Génération et construction des aires
+
+- `ICSlimeBehaviour` représente le comportement du terrain sous forme de grille. Chaque `ICSlimeCell` possède un type, des coordonnées et un masque graphique. `canEnter()` vérifie si une cellule est praticable et si les acteurs présents permettent l'entrée.
+- `Tile` représente graphiquement une cellule. Elle choisit son sprite selon le type de cellule et son masque ; elle ne bloque pas le passage et n'est pas interactive.
+- `GenerationMode` définit le contrat `buildBehavior(window, areaTitle)`, utilisé pour construire le comportement d'une aire.
+- `BehaviorFactory` implémente ce contrat et fournit plusieurs formes de grilles : `square` (zone carrée), `island` (île formée de disques) et `Diamond` (zone en diamant).
+- `ICSlimeArea` initialise une aire : elle installe le comportement du terrain, charge éventuellement une configuration JSON, appelle `createArea()`, ajoute les acteurs configurés et enregistre les `Tile` lorsque le terrain est généré procéduralement.
+
+### Configuration JSON
+
+`ICSlimeConfigLoader` lit les fichiers du dossier `configs`. Les principales clés sont :
+- `terrain_spawn` : position de départ de la grille décrite dans le fichier.
+- `player_spawn` : position d'apparition du joueur.
+- `legend` : associe les caractères du terrain aux types d'acteurs ou au sol.
+- `terrain` : tableau de chaînes qui décrit les éléments à placer, ligne par ligne.
+
+Le chargeur convertit les coordonnées du tableau en coordonnées du jeu. Les lignes étant parcourues de haut en bas alors que l'origine du jeu est en bas à gauche, l'ordonnée est inversée. Les caractères représentant le sol (`floor` ou `.`) ne créent pas d'acteur ; les autres entrées de la légende permettent notamment de placer des blocs, pierres, fragments, pièces et obstacles structurels.
+
+### Passages et plaques de pression
+
+- `Door` représente un passage vers une autre aire. Il conserve la destination, la position d'arrivée et un signal `Logic` qui détermine s'il est ouvert.
+- `Teleporter` est une spécialisation de `Door` qui ajoute une zone de taille configurable et une animation de portail. Le jeu vérifie les téléporteurs ouverts recouverts par le joueur, puis charge l'aire de destination et le replace à la position d'arrivée.
+- `PressurePlate` implémente `Logic`. Elle devient active lorsque toutes ses cellules sont couvertes par les acteurs autorisés. Avec `slimeOnly`, seul le joueur peut l'activer ; sinon, un `Block` peut aussi être utilisé.
+- `PersistentSignal` mémorise qu'un signal logique a déjà été activé. Une fois passé à `ON`, il reste actif même si la condition initiale redevient fausse. Il sert notamment à conserver le déblocage du passage de `DarkAnteroom`.
+
+Ces signaux peuvent être combinés avec les opérateurs logiques pour conditionner l'ouverture d'un téléporteur ou le déclenchement d'une vague.
+
+### Monstres et vagues
+
+`Monster` est un `ICSlimeActor` qui possède un comportement propre, une portée de détection (`detectionRange`), des animations et des états qui organisent son comportement sous forme de machine à états.
+
+`MonsterWave` est une entité invisible et traversable qui implémente `Logic`. Elle attend un signal déclencheur, puis crée une composition de monstres selon la difficulté (`EASY`, `MEDIUM` ou `HARD`). Les positions sont choisies aléatoirement dans un carré autour de son emplacement ; une position est retirée des possibilités après avoir été essayée. Une case bloquée ou inaccessible n'est donc pas réutilisée, et la vague peut contenir moins de monstres que prévu.
+
+La vague reste active jusqu'à ce que tous les monstres créés aient terminé leur animation de mort et aient été retirés de l'aire. `isOff()` indique alors que la vague est terminée. Le booléen `triggered` empêche de lancer une même vague plusieurs fois.
+
+
+## Déviations par rapport à l'énoncé
+
+### Block
+
+Le déplacement n'est pas fait conformément à l'énoncé. L'énoncé demande de téléporter le bloc poussé de l'autre côté de la chaîne de blocs. Pour avoir une animation plus agréable, notre implémentation les fait se déplacer un à un avec la méthode `move()`.
+
+### Points d'attention relevés dans l'implémentation
+
+- `ICSlimeBehaviorGraphicUtility.setMasks()` existe, mais aucun appel n'a été trouvé dans le flux d'initialisation des grilles. Les `Tile` reçoivent donc le masque initial `0`.
+- `DiamondLand` utilise `BehaviorFactory.Diamond()`, mais cette aire n'est pas ajoutée à `ICSlime.createAreas()` dans la version analysée.
+- L'activation de la seconde plaque de `Battlefield` n'est pas mémorisée : elle doit être active au moment où la première vague est vaincue.
+- La récompense codée dans `Paradise` est une pièce d'or, et non le slime amical montré dans la vidéo de l'énoncé.
+- L'analyse du dépôt confirme la structure du code, mais ne remplace pas un lancement du jeu et une vérification visuelle des positions et des animations.
+
+## Attaques des Slime (5.3)
+
+Les attaques des slime ont étées implémentées de manière simplifiée à cause de contraintes de temps.
+- Les attaques se font dans les cellules directement devant le slime (les cellules rendues par `getFieldOfViewCells`), et les attaques des ennemis ainsi que celles des slimes n'ont pas de type.
