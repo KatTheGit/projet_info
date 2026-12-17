@@ -2,6 +2,10 @@
 
 ICSlime est un jeu où le joueur est un slime d'un élément pris au hasard. En ramassant des fragments de différentes couleurs, le joueur peut augmenter en hauteur, largeur, et vitalité. Il peut aussi les lancer, ce qui réduit ces propriétés. Celles-ci changent comment le joueur intéragit avec le niveau!
 
+## Lancer
+
+Pour lancer le jeu, lancez la classe Play dans `icslime\src\main\java\ch\epfl\cs107\Play.java`.
+
 ## Touches
 
 - W, A, S, D: déplacement du joeur
@@ -16,7 +20,7 @@ ICSlime est un jeu où le joueur est un slime d'un élément pris au hasard. En 
 
 La documentation interne liée à la conception du jeu se trouve dans [CONCEPTION](CONCEPTION.md).
 
-Toutes les classes que ont étées implémentés ont de la documentation par commentaire en format Javadoc.
+Toutes les classes et methodes publiques qui ont étées implémentés ont de la documentation par commentaires en format Javadoc.
 
 ## Réponses aux questions
 

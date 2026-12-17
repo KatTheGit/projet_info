@@ -12,11 +12,11 @@ La classe contenant le joueur. Elle hérite de:
 
 ### ICSlimeActor
 
-Le plus possible de comportement commun a été mis ici au fil de la conception du jeu pour rendre le code plus simple. Cette classe abstraite aide à définir un acteur et expose plusieures méthodes en dispensant aux sous-classes de les implémenter, comme remove(), getFieldOfViewCells(), getCurrentCells(), getCurrentWidth(), getCurrentHeight().
+Cette classe abstraite aide à définir un acteur et expose plusieures méthodes en dispensant aux sous-classes de les implémenter, comme remove(), getFieldOfViewCells(), getCurrentCells(), getCurrentWidth(), getCurrentHeight(). Le plus possible de comportement commun a été mis ici au fil de la conception du jeu pour rendre le code plus simple.
 
 ### ICSlimeBehaviour
 
-Hérite AreaBehavior et le remplace dans le code. Cette classe redéfinit des comportements pour les rendre uniques à notre jeu, comme canEnter() qui change certaines collisions commes avec les fragments, ou ICSlimeCell qui sert à exprimer les cellules de nos niveaux.
+Hérite AreaBehavior et le remplace dans le code. Cette classe redéfinit des comportements pour les rendre uniques à notre jeu, comme canEnter() qui change certaines collisions comme avec les fragments, ou ICSlimeCell qui sert à exprimer les cellules de nos niveaux.
 
 ### Obstacle
 
@@ -38,7 +38,7 @@ Peut être ramassé par un joueur et contient un enum pour représenter son type
 
 ### FragmentedActor
 
-Une classe abstraire, sous-classe de ICSlimeActor et superclasse de ISClimePlayer, qui définit le comportement des acteurs qui intéragissent avec les fragments. Elle introduit un inventaire de fragments, une fonction qui permet de les lancer, et met déjà par défault à jour sa taille.
+Une classe abstraite, sous-classe de ICSlimeActor et superclasse de ISClimePlayer, qui définit le comportement des acteurs qui intéragissent avec les fragments. Elle introduit un inventaire de fragments, une fonction qui permet de les lancer, et met déjà par défault à jour sa taille.
 
 ### Block
 
@@ -60,7 +60,7 @@ Une classe héritant de `ICSlimeActor`. Elle implémente les comportements néce
 - une redéfinission de getFielfOfViewCells() qui retourne sa portée (`detectionRange`).
 - une redéfinition de `draw` pour son animation.
 - une redéfinition de `update` pour son comportement unique.
-- Des enums facilitant la représentation des attributs du monstre.
+- Des enums facilitant la représentation des attributs du monstre et la "state machine" de son comportement.
 
 # Déviations par rapport à l'énoncé
 
