@@ -228,7 +228,12 @@ public class ICSlimePlayer extends FragmentedActor implements ICSlimeInteraction
         other.acceptInteraction(this, isCellInteraction);
     }
 
-
+    /**
+     * 
+     * SlimeState represents the current action the slime is performing.
+     * 
+     * Can be obtained through ICSlimePlayer::getSlimeState().
+     */
     public enum SlimeState {
         WALK,
         ATTACK,

@@ -10,6 +10,12 @@ import ch.epfl.cs107.play.areagame.handler.AreaInteractionVisitor;
 import ch.epfl.cs107.play.math.DiscreteCoordinates;
 import ch.epfl.cs107.play.window.Window;
 
+/**
+ * 
+ * Unique behaviour to areas inside this game. Used as the behaviour
+ * of choice when initialising areas. Contains notably custom cells
+ * with a custom canEnter() implementation.
+ */
 public class ICSlimeBehaviour extends AreaBehavior {
     public ICSlimeBehaviour(Window window, String name) {
         super(window, name);
@@ -38,6 +44,10 @@ public class ICSlimeBehaviour extends AreaBehavior {
                 area.registerActor(new Tile(area, (ICSlimeCell) getCell(x, y)));
     }
 
+    /**
+     * Cells specific to this game. Specifies custom canEnter().
+     * 
+     */
     public class ICSlimeCell extends Cell {
         private final ICSlimeCellType type;
         private int mask;
