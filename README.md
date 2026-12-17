@@ -9,6 +9,7 @@ Pour lancer le jeu, lancez la classe Play dans `icslime\src\main\java\ch\epfl\cs
 ## Touches
 
 - W, A, S, D: déplacement du joeur
+- J: attaque
 - E: reset du jeu
 - R: tirer fragment rouge
 - G: tirer fragment vert

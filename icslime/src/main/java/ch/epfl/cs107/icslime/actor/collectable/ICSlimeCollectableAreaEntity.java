@@ -72,4 +72,11 @@ public abstract class ICSlimeCollectableAreaEntity extends CollectableAreaEntity
         return false;
     }
 
+    @Override
+    public void collect() {
+        // TODO Auto-generated method stub
+        super.collect();
+        this.remove();
+    }
+
 }

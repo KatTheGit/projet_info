@@ -4,9 +4,15 @@ import static ch.epfl.cs107.icslime.KeyBindings.PLAYER_QWERT;
 
 import ch.epfl.cs107.icslime.KeyBindings.PlayerKeyBindings;
 import ch.epfl.cs107.icslime.actor.util.RandomGenerator;
+import ch.epfl.cs107.icslime.actor.Door;
+import ch.epfl.cs107.icslime.actor.PressurePlate;
+import ch.epfl.cs107.icslime.actor.SlimeType.AttackRange;
+import ch.epfl.cs107.icslime.handler.ICSlimeInteractionHandler;
 import ch.epfl.cs107.icslime.handler.ICSlimePlayerHUD;
 import ch.epfl.cs107.play.areagame.actor.Interactable;
 import ch.epfl.cs107.play.areagame.area.Area;
+import ch.epfl.cs107.icslime.actor.PressurePlate;
+import ch.epfl.cs107.icslime.actor.Door;
 import ch.epfl.cs107.play.areagame.handler.AreaInteractionVisitor;
 import ch.epfl.cs107.play.engine.actor.OrientedAnimation;
 import ch.epfl.cs107.play.math.DiscreteCoordinates;
@@ -19,7 +25,7 @@ import ch.epfl.cs107.play.window.Keyboard;
 /**
  * Class representing the player. Contains all behaviours unique to the player.
  */
-public class ICSlimePlayer extends FragmentedActor implements AreaInteractionVisitor {
+public class ICSlimePlayer extends FragmentedActor implements ICSlimeInteractionHandler {
 
     private final static int MOVE_DURATION = 6;
     private static PlayerKeyBindings PLAYER_KEYBINDS = PLAYER_QWERT; // set a default
@@ -27,6 +33,7 @@ public class ICSlimePlayer extends FragmentedActor implements AreaInteractionVis
     private static int ANIMATION_DURATION = 4;
     private static int IDLE_FRAMES = 6;
     private static int WALK_FRAMES = 8;
+    private static int DEATH_FRAMES = 10;
     //private static int RUN_FRAMES = 8;
     private static float DEFAULT_SIZE = 4f;
 
@@ -43,6 +50,7 @@ public class ICSlimePlayer extends FragmentedActor implements AreaInteractionVis
 
 
     private ICSlimePlayerHUD hud;
+    private Door pendingDoor;
     
     // our constructors, one of which includes slimeType
 
@@ -69,20 +77,43 @@ public class ICSlimePlayer extends FragmentedActor implements AreaInteractionVis
     @Override
     public void update(float deltaTime) {
 
-        // movement
         Keyboard keyboard = getOwnerArea().getKeyboard();
-        // moveIfPressed updates state.
-        tryingToMove = false;
-        moveIfPressed(Orientation.LEFT, keyboard.get(PLAYER_KEYBINDS.moveKey(Orientation.LEFT)));
-        moveIfPressed(Orientation.UP, keyboard.get(PLAYER_KEYBINDS.moveKey(Orientation.UP)));
-        moveIfPressed(Orientation.RIGHT, keyboard.get(PLAYER_KEYBINDS.moveKey(Orientation.RIGHT)));
-        moveIfPressed(Orientation.DOWN, keyboard.get(PLAYER_KEYBINDS.moveKey(Orientation.DOWN)));
-        // update state if no movement
-        if (!isDisplacementOccurs()) {
-            if (slimeState != SlimeState.IDLE) {
-                this.slimeState = SlimeState.IDLE;
+        // movement
+        if (this.slimeState != SlimeState.ATTACK) {
+
+            // moveIfPressed updates state.
+            tryingToMove = false;
+            moveIfPressed(Orientation.LEFT, keyboard.get(PLAYER_KEYBINDS.moveKey(Orientation.LEFT)));
+            moveIfPressed(Orientation.UP, keyboard.get(PLAYER_KEYBINDS.moveKey(Orientation.UP)));
+            moveIfPressed(Orientation.RIGHT, keyboard.get(PLAYER_KEYBINDS.moveKey(Orientation.RIGHT)));
+            moveIfPressed(Orientation.DOWN, keyboard.get(PLAYER_KEYBINDS.moveKey(Orientation.DOWN)));
+            // update state if no movement
+            if (!isDisplacementOccurs()) {
+                if (slimeState != SlimeState.IDLE) {
+                    this.slimeState = SlimeState.IDLE;
+                    setAnimation();
+                }
+            }
+        }
+        if (this.slimeState == SlimeState.DEATH) {
+            if (this.animation.isCompleted()) {
+                // the player died.
+            }
+        }
+        // attempt an attack
+        if (keyboard.get(PLAYER_KEYBINDS.attack()).isDown()) {
+            if (this.slimeState == SlimeState.IDLE || this.slimeState == SlimeState.WALK) {
+                this.slimeState = SlimeState.ATTACK;
                 setAnimation();
             }
+        }
+        if (this.slimeState == SlimeState.ATTACK && this.animation.isCompleted()) {
+
+            // attack completed
+            AttackRange range = this.slimeType.attackRange;
+
+            this.slimeState = SlimeState.IDLE;
+            setAnimation();
         }
 
         // Shoot fragments
@@ -117,11 +148,7 @@ public class ICSlimePlayer extends FragmentedActor implements AreaInteractionVis
         }
     }
 
-    /**
-     * Overridden to draw the player's animation and its hud.
-     * 
-     * @see ch.epfl.cs107.play.engine.actor.Actor#draw(ch.epfl.cs107.play.window.Canvas)
-     */
+    // draws our player.
     @Override
     public void draw(Canvas canvas) {
         this.animation.draw(canvas);
@@ -139,10 +166,43 @@ public class ICSlimePlayer extends FragmentedActor implements AreaInteractionVis
     }
     @Override
     public boolean isViewInteractable() {
-        return true;
+        return false;
     }
     @Override
     public void acceptInteraction(AreaInteractionVisitor v, boolean isCellInteraction) {
+        if (v instanceof ICSlimeInteractionHandler)
+            ((ICSlimeInteractionHandler) v).interactWith(this, isCellInteraction);
+    }
+
+    @Override
+    public void interactWith(PressurePlate plate, boolean isCellInteraction) {
+        if (isCellInteraction) plate.addActivator(this);
+    }
+
+    @Override
+    public void interactWith(Door door, boolean isCellInteraction) {
+        if (isCellInteraction && door.canContain(getCurrentCells())) pendingDoor = door;
+    }
+
+    public Door consumePendingDoor() {
+        Door result = pendingDoor;
+        pendingDoor = null;
+        return result;
+    }
+
+    /** Déplace le joueur vers une autre aire après validation par le jeu. */
+    public void transferTo(Area destination, DiscreteCoordinates arrival) {
+        Area previous = getOwnerArea();
+        previous.unregisterActor(this);
+        previous.purgeAreaCellsFrom(this);
+        setOwnerArea(destination);
+        setCurrentPosition(arrival.toVector());
+        resetMotion();
+        destination.registerActor(this);
+    }
+
+    public void damage() {
+        // TODO
     }
 
     @Override
@@ -150,11 +210,13 @@ public class ICSlimePlayer extends FragmentedActor implements AreaInteractionVis
         other.acceptInteraction(this, isCellInteraction);
     }
 
+
     private enum SlimeState {
         WALK,
+        ATTACK,
+        DEATH,
         IDLE;
     }
-
     // starts the adequate current animation
     private void setAnimation() {
         // Animations
@@ -163,11 +225,29 @@ public class ICSlimePlayer extends FragmentedActor implements AreaInteractionVis
         Vector anchor = new Vector(-1.5f, -1.5f).mul(getCurrentWidth(), getCurrentHeight());
         String animation_path;
         int frame_count;
-        if(slimeState == SlimeState.IDLE) {animation_path = path + "Idle";} else {animation_path = path + "Walk";};
-        if(slimeState == SlimeState.IDLE) {frame_count = IDLE_FRAMES;} else {frame_count = WALK_FRAMES;};
+        boolean repeat = true;
+        if(slimeState == SlimeState.IDLE) {
+            animation_path = path + "Idle";
+            frame_count = IDLE_FRAMES;
+        }
+        else if (slimeState == SlimeState.WALK) {
+            animation_path = path + "Walk";
+            frame_count = WALK_FRAMES;
+        }
+        else if (slimeState == SlimeState.ATTACK) {
+            animation_path = path + "Attack";
+            frame_count = this.slimeType.attackFrames;
+            repeat = false;
+        }
+        else {
+            animation_path = path + "Death";
+            frame_count = DEATH_FRAMES;
+            repeat = false;
+
+        }
         this.animation = new OrientedAnimation(animation_path, ANIMATION_DURATION , this , anchor ,
             slimeType.order(slimeState == SlimeState.IDLE), frame_count , DEFAULT_SIZE * this.getCurrentWidth() , DEFAULT_SIZE * this.getCurrentHeight() ,
-            slimeType.regionSize , slimeType.regionSize , true);
+            slimeType.regionSize , slimeType.regionSize , repeat);
     }
 
     @Override

@@ -9,6 +9,8 @@ import ch.epfl.cs107.play.window.Window;
 import ch.epfl.cs107.icslime.actor.ICSlimePlayer;
 import ch.epfl.cs107.icslime.area.ICSlimeArea;
 import ch.epfl.cs107.icslime.area.maps.DarkAnteroom;
+import ch.epfl.cs107.icslime.area.maps.DiamondLand;
+import ch.epfl.cs107.icslime.actor.Door;
 
 public final class ICSlime extends AreaGame {
     private ICSlimePlayer player;
@@ -22,6 +24,7 @@ public final class ICSlime extends AreaGame {
 
     private void createAreas() {
         addArea(new DarkAnteroom());
+        addArea(new DiamondLand());
     }
     private void initArea(String areaKey) {
         ICSlimeArea area = (ICSlimeArea) setCurrentArea(areaKey, true);
@@ -45,7 +48,12 @@ public final class ICSlime extends AreaGame {
         // run the normal function from AreaGame to update the game
         super.update(deltaTime);
 
-        
+        Door door = player.consumePendingDoor();
+        if (door != null && door.isOpen()) {
+            ICSlimeArea destination = (ICSlimeArea) setCurrentArea(door.getDestination(), false);
+            if (destination != null) player.transferTo(destination, door.getArrival());
+        }
+
         Keyboard keyboard = getWindow().getKeyboard();
         if (keyboard.get(RESET_GAME).isPressed()) {
             System.out.println("GAME RESET");

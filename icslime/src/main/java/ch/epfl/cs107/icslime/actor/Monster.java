@@ -119,10 +119,6 @@ public class Monster /* how should I feel? */ extends ICSlimeActor implements Ar
         this.animation.update(deltaTime);
         super.update(deltaTime);
 
-
-        System.out.println(this.monsterState);
-
-
         // if player undefined, no targeting.
         if (player == null) {
             this.isTargeting = false;
@@ -186,7 +182,6 @@ public class Monster /* how should I feel? */ extends ICSlimeActor implements Ar
                         setAnimation("Idle");
                     }
 
-                    System.out.println(waitCooldown.getTime());
                     if (waitCooldown.ready(deltaTime)) {
                         // reset cooldown for next time
                         waitCooldown = new Cooldown(RandomGenerator.RANDOM.nextFloat(0.1f, 1.0f));

@@ -1,123 +1,100 @@
 package ch.epfl.cs107.icslime.area;
 
 import java.util.Set;
-
 import ch.epfl.cs107.icslime.actor.FragmentedActor;
 import ch.epfl.cs107.icslime.actor.SoftBody;
 import ch.epfl.cs107.play.areagame.actor.Interactable;
 import ch.epfl.cs107.play.areagame.area.AreaBehavior;
 import ch.epfl.cs107.play.areagame.handler.AreaInteractionVisitor;
+import ch.epfl.cs107.play.math.DiscreteCoordinates;
 import ch.epfl.cs107.play.window.Window;
 
-/**
- * 
- * This class is used by most of the rest of the code (it is set as the behaviour
- * for our area in {@link ICSlimeArea}) as it implements new behaviours useful
- * to this game. Notably, the cells for our own maps and new canEnter behaviour modified
- * to handle {@link SoftBody} objects as intended.
- */
 public class ICSlimeBehaviour extends AreaBehavior {
-
-    // CLASS CONSTRUCTOR for areabehaviour
     public ICSlimeBehaviour(Window window, String name) {
         super(window, name);
-        int height = getHeight();
-        int width = getWidth();
-        for (int y = 0; y < height; y++) {
+        int width = getWidth(), height = getHeight();
+        for (int y = 0; y < height; y++)
             for (int x = 0; x < width; x++) {
-                ICSlimeCellType color = ICSlimeCellType.toType(getRGB(height - 1 - y, x));
-                setCell(x, y, new ICSlimeCell(x, y, color));
+                ICSlimeCellType type = ICSlimeCellType.toType(getRGB(height - 1 - y, x));
+                setCell(x, y, new ICSlimeCell(x, y, type));
             }
-        }
     }
 
-    
+    public ICSlimeBehaviour(Window window, String name, ICSlimeCellType[][] cellTypes) {
+        super(null, cellTypes.length, cellTypes[0].length);
+        if (cellTypes.length == 0 || cellTypes[0].length == 0) throw new IllegalArgumentException("Grille vide");
+        for (ICSlimeCellType[] column : cellTypes) {
+            if (column == null || column.length != cellTypes[0].length) throw new IllegalArgumentException("Grille non rectangulaire");
+        }
+        for (int x = 0; x < cellTypes.length; x++)
+            for (int y = 0; y < cellTypes[x].length; y++)
+                setCell(x, y, new ICSlimeCell(x, y, cellTypes[x][y]));
+    }
+
+    public void registerCellActors(ch.epfl.cs107.play.areagame.area.Area area) {
+        for (int x = 0; x < getWidth(); x++)
+            for (int y = 0; y < getHeight(); y++)
+                area.registerActor(new Tile(area, (ICSlimeCell) getCell(x, y)));
+    }
+
     public class ICSlimeCell extends Cell {
         private final ICSlimeCellType type;
-
-
-        // constructor of a cell
+        private int mask;
         public ICSlimeCell(int x, int y, ICSlimeCellType type) {
-            super(x, y); //accesses superclass ("Cell", I think)
+            super(x, y);
             this.type = type;
         }
-
-        // method definitions necessary (i hate java)
-        @Override
-        protected boolean canLeave(Interactable entity) {
-            return true;
-        }
-
-        @Override
-        protected boolean canEnter(Interactable entity) {
-            // default walkability check
-            boolean isWalkable = type.isWalkable;
-
-
-            // another check to see if anyone is in the cell
-            Set<Interactable> entities = super.entities;
-            // iterate through entities
-            for (Interactable entity_in_cell : entities) {
-                // of both take cell space
-                if (entity_in_cell.takeCellSpace() && entity.takeCellSpace()) {
-                    // override is walkable to false
-                    isWalkable = false;
-                    
-                    // however, this is untrue if either is a softbody and the other
-                    // is a fragmented character
-                    if (entity instanceof SoftBody && entity_in_cell instanceof FragmentedActor
-                     || entity instanceof FragmentedActor && entity_in_cell instanceof SoftBody
-                     || entity instanceof SoftBody && entity_in_cell instanceof SoftBody) {
-                        isWalkable = true;
-                    }
+        @Override protected boolean canLeave(Interactable entity) { return true; }
+        @Override protected boolean canEnter(Interactable entity) {
+            if (!type.isWalkable) return false;
+            for (Interactable occupant : entities) {
+                if (occupant.takeCellSpace() && entity.takeCellSpace()) {
+                    if ((entity instanceof SoftBody && occupant instanceof FragmentedActor)
+                            || (entity instanceof FragmentedActor && occupant instanceof SoftBody)
+                            || (entity instanceof SoftBody && occupant instanceof SoftBody)) continue;
+                    return false;
                 }
             }
-            return isWalkable;
-        }
-
-        @Override
-        public boolean isCellInteractable() {
             return true;
         }
-
-        @Override
-        public boolean isViewInteractable() {
-            return false;
+        @Override public boolean isCellInteractable() { return true; }
+        @Override public boolean isViewInteractable() { return false; }
+        @Override public void acceptInteraction(AreaInteractionVisitor v, boolean isCellInteraction) {
+            if (v instanceof ch.epfl.cs107.icslime.handler.ICSlimeInteractionHandler)
+                ((ch.epfl.cs107.icslime.handler.ICSlimeInteractionHandler)v).interactWith(this, isCellInteraction);
         }
-
-        @Override
-        public void acceptInteraction(AreaInteractionVisitor v, boolean isCellInteraction) {
-        }
-        
-        
+        public DiscreteCoordinates getCoordinates() { return coordinates; }
+        public boolean isSolid() { return type.isSolid; }
+        public ICSlimeCellType getType() { return type; }
+        public int getMask() { return mask; }
+        public void setMask(int mask) { this.mask = mask; }
     }
 
-
     public enum ICSlimeCellType {
-        //https://stackoverflow.com/questions/25761438/understanding-bufferedimage-getrgb-output-values
-        NONE (0, false),
-        GROUND (0xFF000000 , true),
-        WALL(-14112955, false),
-        HOLE (0xFFFF0000 , true),
-        NULL(0, false),
-        ;
-
-        final int type;
+        NONE(0, false, false, ""),
+        GROUND(0xFF000000, true, true, ""),
+        WALL(-14112955, false, false, ""),
+        HOLE(0xFFFF0000, true, true, ""),
+        DESERT(0xFFD1851E, true, true, "desert"),
+        WASTE(0xFFA7ACBA, true, true, "waste"),
+        GROVE(0xFF427F3A, true, true, "grove"),
+        ICE(0xFF9BF0FC, false, false, "ice"),
+        MAGMA(0xFFD01946, false, false, "magma"),
+        MEADOW(0xFF80A53E, true, true, "meadow"),
+        PLAIN(0xFF8A961E, true, true, "plain"),
+        SNOW(0xFFCAE6F4, true, true, "snow"),
+        WATER(0xFF62ABD4, false, false, "water"),
+        NULL(0, false, false, "");
+        final int rgb;
         final boolean isWalkable;
-
-        // this is a constructor
-        ICSlimeCellType(int type, boolean isWalkable) {
-            this.type = type;
-            this.isWalkable = isWalkable;
+        final boolean isSolid;
+        final String folder;
+        ICSlimeCellType(int rgb, boolean walkable, boolean solid, String folder) {
+            this.rgb = rgb; this.isWalkable = walkable; this.isSolid = solid; this.folder = folder;
         }
-
-        public static ICSlimeCellType toType(int type) {
-            for (ICSlimeCellType ict : ICSlimeCellType.values()) {
-                if (ict.type == type)
-                    return ict;
-            }
-            // When you add a new color, you can print the int value here before assign it to a type
-            System.out.println(type);
+        public String getFolder() { return folder; }
+        public static ICSlimeCellType toType(int rgb) {
+            for (ICSlimeCellType type : values()) if (type.rgb == rgb) return type;
             return NULL;
         }
     }

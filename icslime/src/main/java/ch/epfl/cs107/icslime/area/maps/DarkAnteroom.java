@@ -2,13 +2,18 @@ package ch.epfl.cs107.icslime.area.maps;
 
 import ch.epfl.cs107.icslime.actor.FragmentType;
 import ch.epfl.cs107.icslime.actor.Monster;
+import ch.epfl.cs107.icslime.actor.PressurePlate;
+import ch.epfl.cs107.icslime.actor.Teleporter;
 import ch.epfl.cs107.icslime.actor.collectable.Coin;
 import ch.epfl.cs107.icslime.actor.collectable.Fragment;
+import ch.epfl.cs107.icslime.actor.logic.PersistentSignal;
 import ch.epfl.cs107.icslime.area.ICSlimeArea;
 import ch.epfl.cs107.play.engine.actor.Background;
 import ch.epfl.cs107.play.engine.actor.Foreground;
 import ch.epfl.cs107.play.math.DiscreteCoordinates;
 import ch.epfl.cs107.play.math.Orientation;
+import ch.epfl.cs107.play.signal.logic.And;
+import ch.epfl.cs107.play.signal.logic.Logic;
 import ch.epfl.cs107.icslime.actor.obstacles.Block;
 import ch.epfl.cs107.icslime.actor.obstacles.Stone;
 import ch.epfl.cs107.icslime.actor.obstacles.StructuralObstacle;
@@ -47,6 +52,18 @@ public final class DarkAnteroom extends ICSlimeArea {
         registerActor(new Fragment(this, new DiscreteCoordinates(14, 4), FragmentType.BLUE));
         registerActor(new Fragment(this, new DiscreteCoordinates(12, 2), FragmentType.BLUE));
         registerActor(new StructuralObstacle(this, new DiscreteCoordinates(5, 5), StructuralObstacle.Type.DEAD_TREE2x1));
+
+        PressurePlate blockPlate = new PressurePlate(this, new DiscreteCoordinates(4, 10), 1, 1, false);
+        PressurePlate slimePlate = new PressurePlate(this, new DiscreteCoordinates(7, 11), 1, 1, true);
+        registerActor(blockPlate);
+        registerActor(slimePlate);
+
+        registerActor(new Teleporter(this, new DiscreteCoordinates(2, 2), 1, 1,
+                "DiamondLand", new DiscreteCoordinates(5, 5), Logic.TRUE));
+
+        Logic bothPlates = new And(blockPlate, slimePlate);
+        registerActor(new Teleporter(this, new DiscreteCoordinates(14, 14), 2, 2,
+                "DiamondLand", new DiscreteCoordinates(5, 5), new PersistentSignal(bothPlates)));
     }
 
     @Override

@@ -1,7 +1,5 @@
 package ch.epfl.cs107.icslime.area;
-
 import ch.epfl.cs107.play.io.FileSystem;
-
 import ch.epfl.cs107.play.areagame.area.Area;
 import ch.epfl.cs107.play.math.DiscreteCoordinates;
 import ch.epfl.cs107.play.window.Window;
@@ -11,15 +9,11 @@ import ch.epfl.cs107.play.window.Window;
  * and use of areas for this game.
  */
 public abstract class ICSlimeArea extends Area {
-    public final static float DEFAULT_SCALE_FACTOR = 13.f;
-    /**
-     * Area specific callback to initialise the instance
-     */
+    public static final float DEFAULT_SCALE_FACTOR = 13.f;
+    private final GenerationMode mode;
+    protected ICSlimeArea() { this(null); }
+    protected ICSlimeArea(GenerationMode mode) { this.mode = mode; }
     protected abstract void createArea();
-
-    /**
-     * @return the player's spawn position in the area
-     */
     public abstract DiscreteCoordinates getPlayerSpawnPosition();
 
     /**
@@ -31,32 +25,18 @@ public abstract class ICSlimeArea extends Area {
     @Override
     public boolean begin(Window window, FileSystem fileSystem) {
         if (super.begin(window, fileSystem)) {
-            setBehavior(new ICSlimeBehaviour(window, getTitle()));
+            if (mode != null) {
+                ICSlimeBehaviour behavior = mode.buildBehavior(window, getTitle());
+                setBehavior(behavior);
+                behavior.registerCellActors(this);
+            } else {
+                setBehavior(new ICSlimeBehaviour(window, getTitle()));
+            }
             createArea();
             return true;
         }
         return false;
     }
-
-    @Override
-    public void update(float deltaTime) {
-        
-        super.update(deltaTime);
-    }
-
-    /**
-	 * Getter for Tuto2's scale factor
-	 * @return Scale factor in both the x-direction and the y-direction
-	 */
-    @Override
-    public final float getCameraScaleFactor() {
-        return 26f;
-    }
-
-    // centers view
-    @Override
-    public boolean isViewCentered() {
-        return true;
-    }
-    
+    @Override public final float getCameraScaleFactor() { return 26f; }
+    @Override public boolean isViewCentered() { return true; }
 }

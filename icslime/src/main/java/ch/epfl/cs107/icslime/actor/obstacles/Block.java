@@ -4,6 +4,8 @@ import java.util.Collections;
 import java.util.List;
 
 import ch.epfl.cs107.icslime.actor.ICSlimePlayer;
+import ch.epfl.cs107.icslime.actor.PressurePlate;
+import ch.epfl.cs107.icslime.handler.ICSlimeInteractionHandler;
 import ch.epfl.cs107.play.areagame.actor.Interactable;
 import ch.epfl.cs107.play.areagame.actor.Interactor;
 import ch.epfl.cs107.play.areagame.area.Area;
@@ -17,7 +19,7 @@ import ch.epfl.cs107.play.window.Canvas;
  * 
  * A pushable obstacle.
  */
-public class Block extends Obstacle implements AreaInteractionVisitor, Interactor {
+public class Block extends Obstacle implements ICSlimeInteractionHandler, Interactor {
 
     private Sprite sprite;
     private boolean attemptingPush;
@@ -53,7 +55,7 @@ public class Block extends Obstacle implements AreaInteractionVisitor, Interacto
                 this.attemptingPush = false;
             }
         }
-        if (v instanceof Block) {
+        if (v instanceof Block && (v != this)) {
             Block otherBlock = (Block) v;
             if (otherBlock.isAttemptingPush()) {
                 this.attemptingPush = true;
@@ -67,7 +69,6 @@ public class Block extends Obstacle implements AreaInteractionVisitor, Interacto
         if (this.attemptingPush == false) {
             return false;
         }
-        System.out.println("Current number: " + this.currentPushCount);
         this.currentPushCount = previousPushCount;
         this.maxPushCount = maxPushCount;
         if (currentPushCount >= maxPushCount) {
@@ -89,7 +90,7 @@ public class Block extends Obstacle implements AreaInteractionVisitor, Interacto
     }
     @Override
     public boolean wantsCellInteraction() {
-        return false;
+        return true;
     }
     @Override
     public boolean wantsViewInteraction() {
@@ -97,7 +98,13 @@ public class Block extends Obstacle implements AreaInteractionVisitor, Interacto
     }
 
     @Override
+    public void interactWith(PressurePlate plate, boolean isCellInteraction) {
+        if (isCellInteraction) plate.addActivator(this);
+    }
+
+    @Override
     public void interactWith(Interactable other, boolean isCellInteraction) {
+    
         other.acceptInteraction(this, isCellInteraction);
     }
     protected boolean isAttemptingPush() {

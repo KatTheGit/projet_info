@@ -1,14 +1,10 @@
 package ch.epfl.cs107.icslime.actor.obstacles;
 
-import java.util.ArrayList;
-import java.util.List;
-
 import ch.epfl.cs107.icslime.actor.util.RandomGenerator;
 import ch.epfl.cs107.play.areagame.area.Area;
 import ch.epfl.cs107.play.areagame.handler.AreaInteractionVisitor;
 import ch.epfl.cs107.play.engine.actor.Sprite;
 import ch.epfl.cs107.play.math.DiscreteCoordinates;
-import ch.epfl.cs107.play.math.Vector;
 import ch.epfl.cs107.play.window.Canvas;
 
 /**
