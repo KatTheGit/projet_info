@@ -38,6 +38,7 @@ public class Monster /* how should I feel? */ extends ICSlimeActor implements Ar
     private ICSlimePlayer player = null;
     private boolean isTargeting = false;
     private Cooldown waitCooldown = new Cooldown(RandomGenerator.RANDOM.nextFloat(0.1f, 1.0f));
+    private Cooldown immunityCooldown = new Cooldown(1.0f);
 
     private OrientedAnimation animation;
 
@@ -249,6 +250,7 @@ public class Monster /* how should I feel? */ extends ICSlimeActor implements Ar
                 if (this.animation.isCompleted()) {
                     this.setState(MonsterState.PURSUIT);
                     // attack is completed, do damage.
+                    this.player.damage();
                 }
             }
             case DEAD -> {
@@ -339,7 +341,13 @@ public class Monster /* how should I feel? */ extends ICSlimeActor implements Ar
     }
     @Override
     public void acceptInteraction(AreaInteractionVisitor v, boolean isCellInteraction) {
-        //System.out.println("acceptInteraction: " + v);   
+        if (v != this) {
+            System.out.println("acceptInteraction: " + v);   
+            if (v instanceof ICSlimePlayer) {
+                ICSlimePlayer player = (ICSlimePlayer) v;
+                
+            }
+        }
     }
 
     private void setAnimation(String animation) {

@@ -40,6 +40,9 @@ public class ICSlimePlayer extends FragmentedActor implements ICSlimeInteraction
     private SlimeType slimeType;
     private SlimeState slimeState = SlimeState.IDLE;
 
+    private float timeSinceLastDamage = 0f;
+    private static float IMMUNITY_TIME = 1f;
+
     private static final int MAX_WEALTH = 100;
     private int wealth = 0;
 
@@ -124,6 +127,7 @@ public class ICSlimePlayer extends FragmentedActor implements ICSlimeInteraction
             }
         }
 
+        this.timeSinceLastDamage += deltaTime;
         super.update(deltaTime);
         this.animation.update(deltaTime);
     }
@@ -166,7 +170,7 @@ public class ICSlimePlayer extends FragmentedActor implements ICSlimeInteraction
     }
     @Override
     public boolean isViewInteractable() {
-        return false;
+        return true;
     }
     @Override
     public void acceptInteraction(AreaInteractionVisitor v, boolean isCellInteraction) {
@@ -201,8 +205,22 @@ public class ICSlimePlayer extends FragmentedActor implements ICSlimeInteraction
         destination.registerActor(this);
     }
 
-    public void damage() {
-        // TODO
+    /**
+     * Damages (tries to remove a vitality fragment) the player.
+     * 
+     * @return (boolean) whether the player was damaged. This will return
+     * false if the player has immunity because of the last time it
+     * was damaged.
+     */
+    public boolean damage() {
+        if (this.timeSinceLastDamage > IMMUNITY_TIME) {
+            this.removeFragments(FragmentType.RED, 1);
+            this.timeSinceLastDamage = 0f;
+            return true;
+        }
+        else {
+            return false;
+        }
     }
 
     @Override
